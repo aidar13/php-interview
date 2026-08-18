@@ -2,48 +2,103 @@
 
 ## Оглавление
 
+### 📘 PHP Основы
+- [PHP](#PHP)
+- [Версии PHP (7.x - 8.x)](#Версии-PHP)
 - [PHP-FPM](#PHP-FPM)
 - [OPCACHE](#OPCACHE)
-- [Namespace](#Namespace)
+- [Copy-on-Write](#Copy-on-Write)
+- [Event Loop](#Event-Loop)
+- [Composer](#Composer)
+
+### 🎯 ООП и Принципы
 - [OOP](#OOP)
-- [Позднее статическое связывание](#Позднее-статическое-связывание)
-- [Разница между this и self](#this-self)
-- [Паттерны](#Patterns)
-- [PHP](#PHP)
-- [PHP Обновлении](#PHP-Versions)
+- [Namespace](#Namespace)
 - [Трейты](#Traits)
 - [Абстрактный класс и интерфейс](#Абстрактный-класс-и-интерфейс)
+- [Позднее статическое связывание](#Позднее-статическое-связывание)
+- [Разница между this и self](#this-self)
+- [Модификатора доступа](#Модификатора-доступа)
+- [Замыкания (closures)](#Замыкания-closures)
+- [Анонимные функции](#Анонимные-функции)
+- [Магические методы](#Магические-методы)
+- [Рефлексия](#Рефлексия)
+- [генераторы](#генераторы)
+
+### 🏗️ Принципы проектирования
 - [SOLID](#SOLID)
 - [Dependency Injection (DI) и Dependency Inversion Principle (DIP)](#Dependency-Injection-и-Dependency-Inversion-Principle)
 - [KISS](#KISS)
 - [DRY](#DRY)
+- [Композиция](#Композиция)
+- [PSR](#PSR)
+
+### 🎨 Паттерны проектирования
+- [Паттерны](#Patterns)
 - [Singleton](#Singleton)
+- [Дизайн паттерн](#Дизайн-паттерн)
+- [DTO (Data Transfer Object)](#DTO-Data-Transfer-Object)
+
+### 🗄️ Базы данных
 - [Индексы](#Индексы)
+- [Составные индексы](#Составные-индексы)
 - [Нормализация](#Нормализация)
 - [Транзакция](#Транзакция)
 - [ACID](#ACID)
 - [Phantom Read](#Phantom-Read)
 - [WHERE и HAVING](#WHERE-и-HAVING)
-- [Redis](#Redis)
-- [Модификатора доступа](#Модификатора-доступа)
-- [Замыкания (closures)](#Замыкания-closures)
-- [Магические методы](#Магические-методы)
-- [PSR](#PSR)
-- [Анонимные функции](#Анонимные-функции)
+- [SQL JOIN](#SQL-JOIN)
+- [EXPLAIN в MySQL](#EXPLAIN-в-MySQL)
+- [SQL Injection](#SQL-Injection)
+- [Репликация и Шардинг](#Репликация-и-Шардинг)
+- [OLTP vs OLAP](#OLTP-vs-OLAP)
+
+### 🚀 Laravel
+- [Eloquent ORM](#Eloquent-ORM)
+- [N+1 проблема](#N1-проблема)
+- [Eager Loading](#Eager-Loading)
+- [Middleware в Laravel](#Middleware-в-Laravel)
+- [Контракты в Laravel](#Контракты-в-Laravel)
 - [Сервис-контейнер и Фасад](#Сервис-контейнер-и-Фасад)
 - [Cервис провайдер](#Cервис-провайдер)
-- [RabbitMQ](#RabbitMQ)
-- [генераторы](#генераторы)
-- [Дизайн паттерн](#Дизайн-паттерн)
-- [CICD](#CICD)
-- [Psalm](#Psalm)
-- [PHPCS](#PHPCS)
-- [PBPCBF](#PBPCBF)
-- [Рефлексия](#Рефлексия)
-- [Композиция](#Композиция)
+- [Макросы в Laravel](#Макросы-в-Laravel)
+- [Очереди и Jobs в Laravel](#Очереди-и-Jobs-в-Laravel)
+
+### 🧪 Тестирование
 - [TDD](#TDD)
 - [DDD](#DDD)
 - [TDD-DDD](#TDD-DDD)
+- [Mock объекты](#Mock-объекты)
+- [Unit vs Feature тесты](#Unit-vs-Feature-тесты)
+
+### 🏛️ Архитектура
+- [Монолит vs Микросервисы](#Монолит-vs-Микросервисы)
+- [Архитектурные паттерны](#Архитектурные-паттерны)
+- [CAP теорема](#CAP-теорема)
+
+### 🔧 Инфраструктура и DevOps
+- [Docker](#Docker)
+- [Kubernetes](#Kubernetes)
+- [CICD](#CICD)
+- [Ansible](#Ansible)
+- [Балансировщики нагрузки](#Балансировщики-нагрузки)
+
+### 📨 Очереди и Кэширование
+- [Redis](#Redis)
+- [RabbitMQ](#RabbitMQ)
+- [Kafka](#Kafka)
+
+### 🔍 Инструменты и API
+- [Psalm](#Psalm)
+- [PHPCS](#PHPCS)
+- [PBPCBF](#PBPCBF)
+- [ElasticSearch](#ElasticSearch)
+- [REST API методы](#REST-API-методы)
+
+### 🔀 Контроль версий
+- [Git Flow](#Git-Flow)
+
+### 📝 Дополнительно
 - [Дополнить](#Дополнить)
 
 ## PHP-FPM
@@ -288,46 +343,654 @@ PHP (Hypertext Preprocessor) — это скриптовый язык прогр
 
 [⬆️ Back to Top](#Оглавление)
 
-## PHP Versions
+## Версии PHP
 
-### PHP 7.0
+Подробный обзор ключевых нововведений в версиях PHP от 7.0 до 8.3.
 
-Строгая типизация (strict_types) появилась в PHP 7.0, выпущенном 3 декабря 2015 года.
-PHP 8.2 — добавлен тип true.
+---
 
-### PHP 7.4 (выпущена 28 ноября 2019 года):
+## PHP 7.0 (3 декабря 2015)
 
-Стрелочные функции (arrow functions): позволяют писать более краткий синтаксис для анонимных функций.
-Typed Properties: возможность объявлять типы свойств в классах.
-Опциональные значения для spread оператора в массивах: упрощает работу с массивами.
-Улучшения производительности: дополнительные оптимизации для повышения скорости выполнения кода.
+### Ключевые нововведения:
 
-### PHP 8.0 (выпущена 26 ноября 2020 года):
+#### 1. Скалярная типизация
+```php
+function sum(int $a, int $b): int {
+    return $a + $b;
+}
 
-- JIT-компиляция (Just-In-Time): значительное улучшение производительности за счет компиляции кода во время выполнения.
-- Union Types: возможность указания нескольких типов для переменных, аргументов и возвращаемых значений функций.
-- Нулевой безопасный оператор (??=): позволяет присваивать значение переменной, если она еще не установлена.
-- Именованные аргументы: позволяют передавать значения аргументов функций по имени, улучшая читаемость кода.
-- Новые атрибуты: введение атрибутов для метаданных классов и функций.
-- Оператор match
-  Преимущества match:
-    1. Строгое сравнение: Сравниваются значения и типы.
-    2. Чистота кода: Нет необходимости в явных break или других дополнительных проверках.
-    3. Возврат значений: Возможность возвращать значения напрямую, что делает код компактнее и чище.
+sum(1, 2); // 3
+sum("1", "2"); // TypeError в strict mode
+```
 
-### PHP 8.1 (выпущена 25 ноября 2021 года):
+#### 2. Строгая типизация (strict_types)
+```php
+declare(strict_types=1);
 
-- Enumerations (Enums): введение перечислений для определения набора возможных значений переменной.
-- Readonly Properties: свойства, которые можно установить только один раз и не изменять впоследствии.
-- Fibers: механизм для управления потоками выполнения, упрощая работу с асинхронным кодом.
-- Intersection Types: возможность указания типов, которые должны соответствовать всем указанным интерфейсам.
+function multiply(int $a, int $b): int {
+    return $a * $b;
+}
 
-### PHP 8.2 (выпущена 8 декабря 2022 года):
+multiply(2, 3); // 6
+multiply("2", "3"); // TypeError
+```
 
-- Readonly Classes: классы, все свойства которых являются только для чтения.
-- Декларация типов null, false и true: возможность использования этих типов в объявлениях.
-- Дизъюнктивная нормальная форма типов: позволяет комбинировать типы с использованием логических операторов.
-- Устаревание и удаление некоторых функций: например, интерполяция строк вида ${} была объявлена устаревшей.
+#### 3. Return Type Declarations
+```php
+function getName(): string {
+    return "John";
+}
+
+function getUser(): ?User {
+    return null; // Nullable type
+}
+```
+
+#### 4. Null Coalescing Operator (??)
+```php
+// До PHP 7.0
+$username = isset($_GET['user']) ? $_GET['user'] : 'guest';
+
+// PHP 7.0+
+$username = $_GET['user'] ?? 'guest';
+```
+
+#### 5. Spaceship Operator (<=>)
+```php
+echo 1 <=> 2; // -1
+echo 2 <=> 2; // 0
+echo 3 <=> 2; // 1
+
+// Сортировка
+usort($array, fn($a, $b) => $a <=> $b);
+```
+
+#### 6. Производительность
+- **В 2 раза быстрее** PHP 5.6
+- Меньше потребление памяти
+
+---
+
+## PHP 7.1 (1 декабря 2016)
+
+### Ключевые нововведения:
+
+#### 1. Nullable Types
+```php
+function getUser(?int $id): ?User {
+    if ($id === null) {
+        return null;
+    }
+    return User::find($id);
+}
+```
+
+#### 2. Void Return Type
+```php
+function logMessage(string $message): void {
+    echo $message;
+    // Нельзя возвращать значение
+}
+```
+
+#### 3. Symmetric Array Destructuring
+```php
+// Старый способ
+list($a, $b) = [1, 2];
+
+// Новый способ
+[$a, $b] = [1, 2];
+
+// С ключами
+['name' => $name, 'age' => $age] = $user;
+```
+
+#### 4. Class Constant Visibility
+```php
+class User {
+    public const STATUS_ACTIVE = 1;
+    protected const STATUS_BANNED = 2;
+    private const STATUS_DELETED = 3;
+}
+```
+
+---
+
+## PHP 7.2 (30 ноября 2017)
+
+### Ключевые нововведения:
+
+#### 1. Object Type Hint
+```php
+function process(object $obj): object {
+    return $obj;
+}
+```
+
+#### 2. Parameter Type Widening
+```php
+interface A {
+    public function test(array $input);
+}
+
+class B implements A {
+    public function test($input) { // Можно убрать тип
+        // ...
+    }
+}
+```
+
+#### 3. Trailing Commas in Lists
+```php
+$array = [
+    'foo',
+    'bar',
+    'baz', // Разрешена запятая в конце
+];
+```
+
+---
+
+## PHP 7.3 (6 декабря 2018)
+
+### Ключевые нововведения:
+
+#### 1. Flexible Heredoc/Nowdoc
+```php
+$query = <<<SQL
+    SELECT *
+    FROM users
+    WHERE active = 1
+    SQL; // Закрывающий тег может иметь отступ
+```
+
+#### 2. Trailing Commas in Function Calls
+```php
+function test($a, $b, $c) {}
+
+test(
+    1,
+    2,
+    3, // Разрешена запятая
+);
+```
+
+---
+
+## PHP 7.4 (28 ноября 2019)
+
+### Ключевые нововведения:
+
+#### 1. Typed Properties
+```php
+class User {
+    public int $id;
+    public string $name;
+    public ?string $email = null;
+    private array $roles = [];
+}
+
+$user = new User();
+$user->id = 1;
+$user->name = "John";
+```
+
+#### 2. Arrow Functions
+```php
+// До PHP 7.4
+$numbers = array_map(function($n) {
+    return $n * 2;
+}, [1, 2, 3]);
+
+// PHP 7.4+
+$numbers = array_map(fn($n) => $n * 2, [1, 2, 3]);
+
+// С замыканием
+$factor = 10;
+$result = array_map(fn($n) => $n * $factor, [1, 2, 3]);
+```
+
+#### 3. Null Coalescing Assignment Operator (??=)
+```php
+// До PHP 7.4
+$data['key'] = $data['key'] ?? 'default';
+
+// PHP 7.4+
+$data['key'] ??= 'default';
+```
+
+#### 4. Spread Operator in Arrays
+```php
+$array1 = [1, 2, 3];
+$array2 = [...$array1, 4, 5]; // [1, 2, 3, 4, 5]
+
+$arr1 = ['a' => 1];
+$arr2 = ['b' => 2];
+$merged = [...$arr1, ...$arr2]; // ['a' => 1, 'b' => 2]
+```
+
+#### 5. Numeric Literal Separator
+```php
+$million = 1_000_000;
+$bytes = 0b0100_1101;
+$hex = 0xCAFE_F00D;
+```
+
+---
+
+## PHP 8.0 (26 ноября 2020)
+
+### Ключевые нововведения:
+
+#### 1. JIT Compiler (Just-In-Time)
+- Компиляция в машинный код во время выполнения
+- Ускорение до 3x для вычислительных задач
+- Меньше влияния на веб-приложения
+
+```ini
+; php.ini
+opcache.enable=1
+opcache.jit_buffer_size=100M
+opcache.jit=tracing
+```
+
+#### 2. Named Arguments
+```php
+function createUser(string $name, string $email, bool $active = true) {
+    // ...
+}
+
+// Старый способ
+createUser('John', 'john@example.com', true);
+
+// Именованные аргументы
+createUser(
+    name: 'John',
+    email: 'john@example.com',
+    active: true
+);
+
+// Можно пропускать необязательные
+createUser(name: 'John', email: 'john@example.com');
+```
+
+#### 3. Attributes (Аннотации)
+```php
+#[Route('/api/users', methods: ['GET'])]
+class UserController {
+    #[Deprecated('Use getUsers() instead')]
+    public function listUsers() {}
+    
+    #[Cache(ttl: 3600)]
+    public function getUsers() {}
+}
+
+// Чтение атрибутов
+$reflection = new ReflectionClass(UserController::class);
+$attributes = $reflection->getAttributes(Route::class);
+```
+
+#### 4. Constructor Property Promotion
+```php
+// До PHP 8.0
+class User {
+    private string $name;
+    private string $email;
+    
+    public function __construct(string $name, string $email) {
+        $this->name = $name;
+        $this->email = $email;
+    }
+}
+
+// PHP 8.0+
+class User {
+    public function __construct(
+        private string $name,
+        private string $email
+    ) {}
+}
+```
+
+#### 5. Union Types
+```php
+function process(int|float $number): int|float {
+    return $number * 2;
+}
+
+function find(int $id): User|null {
+    return User::find($id);
+}
+
+class Number {
+    private int|float $value;
+}
+```
+
+#### 6. Match Expression
+```php
+// switch
+switch ($status) {
+    case 'draft':
+        $message = 'Draft';
+        break;
+    case 'published':
+        $message = 'Published';
+        break;
+    default:
+        $message = 'Unknown';
+}
+
+// match (строгое сравнение, возвращает значение)
+$message = match($status) {
+    'draft' => 'Draft',
+    'published' => 'Published',
+    default => 'Unknown',
+};
+
+// Множественные условия
+$result = match($value) {
+    0, 1, 2 => 'small',
+    3, 4, 5 => 'medium',
+    default => 'large',
+};
+```
+
+#### 7. Nullsafe Operator (?->)
+```php
+// До PHP 8.0
+$country = null;
+if ($user !== null) {
+    $address = $user->getAddress();
+    if ($address !== null) {
+        $country = $address->getCountry();
+    }
+}
+
+// PHP 8.0+
+$country = $user?->getAddress()?->getCountry();
+```
+
+#### 8. str_contains(), str_starts_with(), str_ends_with()
+```php
+str_contains('Hello World', 'World'); // true
+str_starts_with('Hello World', 'Hello'); // true
+str_ends_with('Hello World', 'World'); // true
+```
+
+---
+
+## PHP 8.1 (25 ноября 2021)
+
+### Ключевые нововведения:
+
+#### 1. Enumerations (Enums)
+```php
+enum Status {
+    case Draft;
+    case Published;
+    case Archived;
+}
+
+enum StatusInt: int {
+    case Draft = 1;
+    case Published = 2;
+    case Archived = 3;
+}
+
+enum StatusString: string {
+    case Draft = 'draft';
+    case Published = 'published';
+    case Archived = 'archived';
+    
+    public function label(): string {
+        return match($this) {
+            self::Draft => 'Черновик',
+            self::Published => 'Опубликовано',
+            self::Archived => 'В архиве',
+        };
+    }
+}
+
+// Использование
+$status = Status::Published;
+$status = StatusInt::Draft; // value = 1
+$label = StatusString::Published->label(); // "Опубликовано"
+```
+
+#### 2. Readonly Properties
+```php
+class User {
+    public function __construct(
+        public readonly int $id,
+        public readonly string $name,
+    ) {}
+}
+
+$user = new User(1, 'John');
+$user->id = 2; // Error: Cannot modify readonly property
+```
+
+#### 3. First-class Callable Syntax
+```php
+// До PHP 8.1
+$fn = Closure::fromCallable('strlen');
+
+// PHP 8.1+
+$fn = strlen(...);
+$fn = $object->method(...);
+$fn = MyClass::staticMethod(...);
+
+// Использование
+array_map(strlen(...), $strings);
+```
+
+#### 4. Intersection Types
+```php
+interface Loggable {}
+interface Cacheable {}
+
+class Service {
+    public function process(Loggable&Cacheable $object) {
+        // $object должен реализовывать оба интерфейса
+    }
+}
+```
+
+#### 5. Fibers (для асинхронности)
+```php
+$fiber = new Fiber(function(): void {
+    $value = Fiber::suspend('fiber');
+    echo "Value: $value";
+});
+
+$value = $fiber->start(); // 'fiber'
+$fiber->resume('test'); // Value: test
+```
+
+#### 6. New in initializers
+```php
+class Service {
+    public function __construct(
+        private Logger $logger = new Logger(),
+    ) {}
+}
+```
+
+#### 7. Array Unpacking with String Keys
+```php
+$array1 = ['a' => 1];
+$array2 = ['b' => 2];
+$result = [...$array1, ...$array2]; // ['a' => 1, 'b' => 2]
+```
+
+---
+
+## PHP 8.2 (8 декабря 2022)
+
+### Ключевые нововведения:
+
+#### 1. Readonly Classes
+```php
+readonly class User {
+    public function __construct(
+        public int $id,
+        public string $name,
+        public string $email,
+    ) {}
+}
+
+// Все свойства автоматически readonly
+$user = new User(1, 'John', 'john@example.com');
+```
+
+#### 2. Disjunctive Normal Form (DNF) Types
+```php
+class Foo {
+    public function bar((A&B)|null $entity) {
+        // $entity должен реализовывать A И B, или быть null
+    }
+}
+
+// Сложные типы
+function process((Stringable&Countable)|array $value) {}
+```
+
+#### 3. true Type
+```php
+function alwaysTrue(): true {
+    return true;
+}
+
+function process(true $value) {
+    // Принимает только true
+}
+```
+
+#### 4. null и false Types
+```php
+function getUser(): User|null {
+    return null;
+}
+
+function validate(): bool|false {
+    return false;
+}
+```
+
+#### 5. Constants in Traits
+```php
+trait Config {
+    public const API_VERSION = '1.0';
+    private const SECRET_KEY = 'secret';
+}
+```
+
+#### 6. Deprecated Dynamic Properties
+```php
+class User {
+    public int $id;
+}
+
+$user = new User();
+$user->id = 1; // OK
+$user->name = 'John'; // Deprecated warning
+```
+
+---
+
+## PHP 8.3 (23 ноября 2023)
+
+### Ключевые нововведения:
+
+#### 1. Typed Class Constants
+```php
+class User {
+    public const string STATUS_ACTIVE = 'active';
+    public const int MAX_LOGIN_ATTEMPTS = 3;
+    private const array ROLES = ['admin', 'user'];
+}
+```
+
+#### 2. json_validate()
+```php
+// До PHP 8.3
+json_decode($string);
+$valid = json_last_error() === JSON_ERROR_NONE;
+
+// PHP 8.3+
+$valid = json_validate($string);
+```
+
+#### 3. Randomizer Additions
+```php
+$randomizer = new Random\Randomizer();
+
+// Случайные байты
+$bytes = $randomizer->getBytes(16);
+
+// Случайное число из диапазона
+$number = $randomizer->getInt(1, 100);
+
+// Перемешать массив
+$shuffled = $randomizer->shuffleArray([1, 2, 3, 4, 5]);
+```
+
+#### 4. #[\Override] Attribute
+```php
+class Parent {
+    public function test() {}
+}
+
+class Child extends Parent {
+    #[\Override]
+    public function test() {} // OK
+    
+    #[\Override]
+    public function wrong() {} // Error: метод не переопределяет родительский
+}
+```
+
+#### 5. Negative Indices in Arrays
+```php
+$array = ['a', 'b', 'c'];
+$last = $array[-1]; // 'c'
+$secondLast = $array[-2]; // 'b'
+```
+
+---
+
+## Сравнительная таблица версий
+
+| Версия | Дата выхода | Ключевые фичи | Поддержка до |
+|--------|-------------|---------------|--------------|
+| **PHP 7.0** | 03.12.2015 | Scalar types, Return types, ?? | 03.12.2018 ❌ |
+| **PHP 7.1** | 01.12.2016 | Nullable types, void | 01.12.2019 ❌ |
+| **PHP 7.2** | 30.11.2017 | Object type | 30.11.2020 ❌ |
+| **PHP 7.3** | 06.12.2018 | Flexible Heredoc | 06.12.2021 ❌ |
+| **PHP 7.4** | 28.11.2019 | Typed properties, Arrow functions | 28.11.2022 ❌ |
+| **PHP 8.0** | 26.11.2020 | JIT, Named args, Attributes, Match | 26.11.2023 ❌ |
+| **PHP 8.1** | 25.11.2021 | Enums, Readonly, Fibers | 25.11.2024 ❌ |
+| **PHP 8.2** | 08.12.2022 | Readonly classes, DNF types | 08.12.2025 ✅ |
+| **PHP 8.3** | 23.11.2023 | Typed constants, json_validate | 23.11.2026 ✅ |
+
+## Рекомендации по миграции
+
+### С PHP 7.4 на PHP 8.0+
+- Проверьте использование динамических свойств
+- Замените `switch` на `match` где возможно
+- Используйте named arguments для улучшения читаемости
+- Добавьте атрибуты вместо PHPDoc аннотаций
+
+### С PHP 8.0 на PHP 8.1+
+- Замените константы на enums
+- Используйте readonly для immutable объектов
+- Применяйте intersection types для строгой типизации
+
+### С PHP 8.1 на PHP 8.2+
+- Используйте readonly classes для DTO
+- Применяйте DNF types для сложных условий
+- Добавьте типы для констант в traits
 
 [⬆️ Back to Top](#Оглавление)
 
@@ -1235,6 +1898,3163 @@ DDD – это про грамотное проектирование кода, 
 📌 **Лучший вариант — использовать оба подхода вместе.**  
 **TDD** помогает писать качественный код, а **DDD** делает его понятным и логичным.
 
+
+[⬆️ Back to Top](#Оглавление)
+
+# Монолит vs Микросервисы
+
+## Монолитная архитектура
+**Монолит** — это приложение, в котором весь код находится в одном проекте.
+
+### Преимущества:
+- ✅ Простота разработки и развертывания
+- ✅ Легче отлаживать (всё в одном месте)
+- ✅ Меньше накладных расходов на коммуникацию между сервисами
+- ✅ Проще управлять транзакциями
+
+### Недостатки:
+- ❌ Сложно масштабировать отдельные части
+- ❌ При росте проекта код становится сложным
+- ❌ Один сбой может уронить всё приложение
+- ❌ Сложно использовать разные технологии
+
+## Микросервисная архитектура
+**Микросервисы** — это архитектура, где приложение разбито на независимые сервисы.
+
+### Преимущества:
+- ✅ Независимое масштабирование каждого сервиса
+- ✅ Можно использовать разные технологии для разных сервисов
+- ✅ Изоляция сбоев (падение одного сервиса не роняет всё)
+- ✅ Легче разделить работу между командами
+
+### Недостатки:
+- ❌ Сложность в разработке и поддержке
+- ❌ Сложнее отлаживать (распределённая система)
+- ❌ Накладные расходы на коммуникацию между сервисами
+- ❌ Сложнее управлять транзакциями (распределённые транзакции)
+
+### Когда использовать?
+| **Монолит** | **Микросервисы** |
+|------------|------------------|
+| Небольшие проекты | Крупные высоконагруженные системы |
+| Быстрый старт | Нужна независимая масштабируемость |
+| Простая бизнес-логика | Сложная доменная логика |
+
+[⬆️ Back to Top](#Оглавление)
+
+# Docker
+
+**Docker** — это платформа для разработки, доставки и запуска приложений в контейнерах.
+
+## Основные концепции:
+
+### 1. Контейнер
+Изолированная среда выполнения приложения со всеми зависимостями.
+
+### 2. Образ (Image)
+Шаблон для создания контейнеров. Содержит ОС, код приложения, библиотеки.
+
+### 3. Dockerfile
+Файл с инструкциями для создания образа.
+
+```dockerfile
+FROM php:8.2-fpm
+WORKDIR /var/www
+COPY . .
+RUN composer install
+CMD ["php-fpm"]
+```
+
+### 4. Docker Compose
+Инструмент для управления многоконтейнерными приложениями.
+
+```yaml
+version: '3.8'
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: laravel
+```
+
+## Преимущества Docker:
+- ✅ Одинаковое окружение на всех машинах (dev, staging, prod)
+- ✅ Быстрое развертывание
+- ✅ Изоляция приложений
+- ✅ Легко масштабировать
+
+## Основные команды:
+```bash
+docker build -t myapp .          # Создать образ
+docker run -p 8000:8000 myapp    # Запустить контейнер
+docker ps                        # Список запущенных контейнеров
+docker-compose up -d             # Запустить все сервисы
+```
+
+[⬆️ Back to Top](#Оглавление)
+
+# Composer
+
+**Composer** — это менеджер зависимостей для PHP.
+
+## Основные возможности:
+- Управление зависимостями проекта
+- Автозагрузка классов (PSR-4)
+- Установка пакетов из Packagist
+
+## Основные команды:
+```bash
+composer init                    # Создать composer.json
+composer install                 # Установить зависимости
+composer require vendor/package  # Добавить пакет
+composer update                  # Обновить зависимости
+composer dump-autoload           # Обновить автозагрузку
+```
+
+## composer.json vs composer.lock
+- **composer.json** — описывает зависимости проекта
+- **composer.lock** — фиксирует точные версии установленных пакетов
+
+⚠️ **Важно:** Всегда коммитьте `composer.lock` в git!
+
+## Автозагрузка PSR-4:
+```json
+{
+  "autoload": {
+    "psr-4": {
+      "App\\": "src/"
+    }
+  }
+}
+```
+
+[⬆️ Back to Top](#Оглавление)
+
+# Eloquent ORM
+
+**Eloquent ORM** — это Active Record реализация для работы с базой данных в Laravel.
+
+## Основные возможности:
+
+### 1. Модели
+```php
+class User extends Model {
+    protected $fillable = ['name', 'email'];
+    protected $hidden = ['password'];
+    protected $casts = ['email_verified_at' => 'datetime'];
+}
+```
+
+### 2. Отношения
+```php
+// One to Many
+public function posts() {
+    return $this->hasMany(Post::class);
+}
+
+// Many to Many
+public function roles() {
+    return $this->belongsToMany(Role::class);
+}
+
+// One to One
+public function profile() {
+    return $this->hasOne(Profile::class);
+}
+```
+
+### 3. Query Builder
+```php
+User::where('active', true)
+    ->orderBy('created_at', 'desc')
+    ->limit(10)
+    ->get();
+```
+
+### 4. Scopes
+```php
+public function scopeActive($query) {
+    return $query->where('active', true);
+}
+
+// Использование
+User::active()->get();
+```
+
+[⬆️ Back to Top](#Оглавление)
+
+# N1 проблема
+
+**N+1 проблема** — это когда выполняется 1 запрос для получения основных данных и N дополнительных запросов для связанных данных.
+
+## Пример проблемы:
+```php
+$users = User::all(); // 1 запрос
+
+foreach ($users as $user) {
+    echo $user->posts->count(); // N запросов (по одному на каждого пользователя)
+}
+```
+
+Если пользователей 100, будет выполнено **101 запрос** (1 + 100)!
+
+## Решение — Eager Loading:
+```php
+$users = User::with('posts')->get(); // 2 запроса вместо 101
+
+foreach ($users as $user) {
+    echo $user->posts->count();
+}
+```
+
+## Как обнаружить N+1?
+
+### 1. Laravel Debugbar
+```bash
+composer require barryvdh/laravel-debugbar --dev
+```
+
+### 2. Laravel Telescope
+Показывает все выполненные запросы.
+
+### 3. Включить логирование запросов:
+```php
+DB::enableQueryLog();
+// ваш код
+dd(DB::getQueryLog());
+```
+
+[⬆️ Back to Top](#Оглавление)
+
+# Eager Loading
+
+**Eager Loading** — это загрузка связанных данных заранее, чтобы избежать N+1 проблемы.
+
+## Методы загрузки:
+
+### 1. with() — загрузка связей
+```php
+$users = User::with('posts')->get();
+```
+
+### 2. load() — загрузка после получения модели
+```php
+$user = User::find(1);
+$user->load('posts');
+```
+
+### 3. Вложенные связи
+```php
+$users = User::with('posts.comments')->get();
+```
+
+### 4. Условная загрузка
+```php
+$users = User::with(['posts' => function($query) {
+    $query->where('published', true);
+}])->get();
+```
+
+### 5. Подсчёт связей
+```php
+$users = User::withCount('posts')->get();
+echo $users[0]->posts_count;
+```
+
+## Lazy Eager Loading
+```php
+$users = User::all();
+$users->load('posts'); // Загружает связи после получения
+```
+
+[⬆️ Back to Top](#Оглавление)
+
+# EXPLAIN в MySQL
+
+**EXPLAIN** — это команда для анализа выполнения SQL-запросов.
+
+## Как использовать:
+```sql
+EXPLAIN SELECT * FROM users WHERE email = 'test@example.com';
+```
+
+## Основные столбцы:
+
+| Столбец | Описание |
+|---------|----------|
+| **id** | Порядковый номер запроса |
+| **select_type** | Тип запроса (SIMPLE, SUBQUERY, UNION) |
+| **table** | Таблица, к которой обращается запрос |
+| **type** | Тип доступа к таблице |
+| **possible_keys** | Индексы, которые могут быть использованы |
+| **key** | Индекс, который был использован |
+| **rows** | Примерное количество строк для обработки |
+| **Extra** | Дополнительная информация |
+
+## Типы доступа (type) от лучшего к худшему:
+1. **const** — чтение одной строки по PRIMARY KEY
+2. **eq_ref** — чтение одной строки для каждой комбинации
+3. **ref** — чтение строк по не уникальному индексу
+4. **range** — чтение строк в диапазоне
+5. **index** — полное сканирование индекса
+6. **ALL** — полное сканирование таблицы ❌ (плохо!)
+
+## Пример оптимизации:
+```sql
+-- Плохо (type = ALL)
+EXPLAIN SELECT * FROM users WHERE email = 'test@example.com';
+
+-- Создаём индекс
+CREATE INDEX idx_email ON users(email);
+
+-- Хорошо (type = ref)
+EXPLAIN SELECT * FROM users WHERE email = 'test@example.com';
+```
+
+## В Laravel:
+```php
+DB::listen(function($query) {
+    dump($query->sql);
+    dump($query->bindings);
+});
+```
+
+[⬆️ Back to Top](#Оглавление)
+
+# SQL Injection
+
+**SQL Injection** — это атака, при которой злоумышленник внедряет вредоносный SQL-код через пользовательский ввод.
+
+## Пример уязвимого кода:
+```php
+// ❌ ОПАСНО!
+$email = $_GET['email'];
+$query = "SELECT * FROM users WHERE email = '$email'";
+```
+
+Злоумышленник может передать:
+```
+email=' OR '1'='1
+```
+
+Запрос станет:
+```sql
+SELECT * FROM users WHERE email = '' OR '1'='1'
+```
+Это вернёт **всех пользователей**!
+
+## Защита от SQL Injection:
+
+### 1. Prepared Statements (PDO)
+```php
+$stmt = $pdo->prepare('SELECT * FROM users WHERE email = ?');
+$stmt->execute([$email]);
+```
+
+### 2. В Laravel (автоматическая защита)
+```php
+// ✅ Безопасно
+User::where('email', $email)->first();
+
+// ✅ Безопасно с параметрами
+DB::select('SELECT * FROM users WHERE email = ?', [$email]);
+
+// ❌ ОПАСНО!
+DB::select("SELECT * FROM users WHERE email = '$email'");
+```
+
+### 3. Валидация входных данных
+```php
+$request->validate([
+    'email' => 'required|email|max:255'
+]);
+```
+
+### 4. Экранирование (не рекомендуется, используйте prepared statements)
+```php
+$email = mysqli_real_escape_string($conn, $email);
+```
+
+## Вывод:
+✅ Всегда используйте prepared statements или ORM  
+✅ Никогда не вставляйте пользовательский ввод напрямую в SQL  
+✅ Валидируйте все входные данные
+
+[⬆️ Back to Top](#Оглавление)
+
+# Middleware в Laravel
+
+**Middleware** — это фильтры, которые обрабатывают HTTP-запросы до того, как они попадут в контроллер.
+
+## Применение:
+- Аутентификация
+- Авторизация
+- CORS
+- Логирование
+- Проверка токенов
+
+## Создание middleware:
+```bash
+php artisan make:middleware CheckAge
+```
+
+```php
+class CheckAge {
+    public function handle($request, Closure $next) {
+        if ($request->age < 18) {
+            return redirect('home');
+        }
+        return $next($request);
+    }
+}
+```
+
+## Регистрация middleware:
+
+### 1. Глобальный (app/Http/Kernel.php)
+```php
+protected $middleware = [
+    \App\Http\Middleware\CheckAge::class,
+];
+```
+
+### 2. Группа
+```php
+protected $middlewareGroups = [
+    'web' => [
+        \App\Http\Middleware\CheckAge::class,
+    ],
+];
+```
+
+### 3. Для конкретного маршрута
+```php
+Route::get('/admin', function () {
+    //
+})->middleware('auth', 'admin');
+```
+
+## Встроенные middleware Laravel:
+- `auth` — проверка аутентификации
+- `guest` — только для неавторизованных
+- `throttle` — ограничение запросов
+- `verified` — проверка email
+
+[⬆️ Back to Top](#Оглавление)
+
+# Контракты в Laravel
+
+**Контракты (Contracts)** — это интерфейсы, определяющие основные сервисы Laravel.
+
+## Зачем нужны?
+- Слабая связанность кода
+- Легче тестировать (можно подменять реализации)
+- Явное определение зависимостей
+
+## Примеры контрактов:
+
+### 1. Cache
+```php
+use Illuminate\Contracts\Cache\Repository as Cache;
+
+class UserService {
+    public function __construct(private Cache $cache) {}
+    
+    public function getUser($id) {
+        return $this->cache->remember("user.$id", 3600, function() use ($id) {
+            return User::find($id);
+        });
+    }
+}
+```
+
+### 2. Mail
+```php
+use Illuminate\Contracts\Mail\Mailer;
+
+class NotificationService {
+    public function __construct(private Mailer $mailer) {}
+    
+    public function send($user) {
+        $this->mailer->to($user->email)->send(new Welcome($user));
+    }
+}
+```
+
+## Контракты vs Фасады:
+
+| **Контракты** | **Фасады** |
+|--------------|------------|
+| Внедрение через конструктор | Статический доступ |
+| Лучше для тестирования | Проще в использовании |
+| Явные зависимости | Скрытые зависимости |
+
+## Основные контракты:
+- `Illuminate\Contracts\Auth\Guard`
+- `Illuminate\Contracts\Cache\Repository`
+- `Illuminate\Contracts\Mail\Mailer`
+- `Illuminate\Contracts\Queue\Queue`
+- `Illuminate\Contracts\Routing\ResponseFactory`
+
+[⬆️ Back to Top](#Оглавление)
+
+# DTO Data Transfer Object
+
+**DTO (Data Transfer Object)** — это объект для передачи данных между слоями приложения.
+
+## Зачем нужны DTO?
+- ✅ Типизация данных
+- ✅ Валидация на уровне объекта
+- ✅ Автодополнение в IDE
+- ✅ Чистый код (не передаём массивы)
+
+## Пример без DTO:
+```php
+// ❌ Непонятно, что внутри массива
+public function createUser(array $data) {
+    User::create($data);
+}
+```
+
+## Пример с DTO:
+```php
+class CreateUserDTO {
+    public function __construct(
+        public readonly string $name,
+        public readonly string $email,
+        public readonly string $password,
+    ) {}
+    
+    public static function fromRequest(Request $request): self {
+        return new self(
+            name: $request->input('name'),
+            email: $request->input('email'),
+            password: bcrypt($request->input('password')),
+        );
+    }
+}
+
+// ✅ Явно видно, какие данные передаются
+public function createUser(CreateUserDTO $dto) {
+    User::create([
+        'name' => $dto->name,
+        'email' => $dto->email,
+        'password' => $dto->password,
+    ]);
+}
+```
+
+## Использование в контроллере:
+```php
+public function store(CreateUserRequest $request) {
+    $dto = CreateUserDTO::fromRequest($request);
+    $this->userService->createUser($dto);
+}
+```
+
+## Библиотеки для DTO:
+- `spatie/data-transfer-object`
+- `spatie/laravel-data`
+
+[⬆️ Back to Top](#Оглавление)
+
+# Mock объекты
+
+**Mock (мок)** — это имитация объекта для тестирования, которая заменяет реальные зависимости.
+
+## Зачем нужны моки?
+- Изолировать тестируемый код
+- Не зависеть от внешних сервисов (API, БД)
+- Ускорить тесты
+- Тестировать граничные случаи
+
+## Пример с PHPUnit:
+```php
+class UserServiceTest extends TestCase {
+    public function test_send_welcome_email() {
+        // Создаём мок для Mailer
+        $mailer = $this->createMock(Mailer::class);
+        
+        // Ожидаем, что метод send будет вызван 1 раз
+        $mailer->expects($this->once())
+               ->method('send')
+               ->with($this->equalTo('welcome@example.com'));
+        
+        $service = new UserService($mailer);
+        $service->sendWelcomeEmail('welcome@example.com');
+    }
+}
+```
+
+## В Laravel с Mockery:
+```php
+use Mockery;
+
+public function test_user_creation() {
+    $mock = Mockery::mock(UserRepository::class);
+    $mock->shouldReceive('create')
+         ->once()
+         ->with(['name' => 'John'])
+         ->andReturn(new User(['id' => 1, 'name' => 'John']));
+    
+    $this->app->instance(UserRepository::class, $mock);
+    
+    $service = app(UserService::class);
+    $user = $service->createUser(['name' => 'John']);
+    
+    $this->assertEquals('John', $user->name);
+}
+```
+
+## Типы тестовых дублёров:
+- **Mock** — проверяет, что методы вызваны правильно
+- **Stub** — возвращает заранее определённые данные
+- **Spy** — записывает вызовы методов для проверки
+- **Fake** — упрощённая рабочая реализация
+
+[⬆️ Back to Top](#Оглавление)
+
+# Unit vs Feature тесты
+
+## Unit тесты (Модульные)
+Тестируют отдельные классы/методы в изоляции.
+
+### Характеристики:
+- ✅ Быстрые
+- ✅ Изолированные (используют моки)
+- ✅ Тестируют логику, а не интеграцию
+
+```php
+class CalculatorTest extends TestCase {
+    public function test_add() {
+        $calculator = new Calculator();
+        $result = $calculator->add(2, 3);
+        $this->assertEquals(5, $result);
+    }
+}
+```
+
+## Feature тесты (Функциональные)
+Тестируют полный сценарий работы приложения.
+
+### Характеристики:
+- ✅ Тестируют реальное поведение
+- ✅ Проверяют интеграцию компонентов
+- ❌ Медленнее unit-тестов
+
+```php
+class UserRegistrationTest extends TestCase {
+    public function test_user_can_register() {
+        $response = $this->post('/register', [
+            'name' => 'John',
+            'email' => 'john@example.com',
+            'password' => 'password',
+        ]);
+        
+        $response->assertStatus(302);
+        $this->assertDatabaseHas('users', [
+            'email' => 'john@example.com'
+        ]);
+    }
+}
+```
+
+## Сравнение:
+
+| **Unit тесты** | **Feature тесты** |
+|---------------|------------------|
+| Тестируют один класс | Тестируют весь сценарий |
+| Используют моки | Используют реальные компоненты |
+| Быстрые | Медленные |
+| Много тестов | Меньше тестов |
+
+## Пирамида тестирования:
+```
+      /\
+     /  \  E2E (End-to-End)
+    /----\
+   / Feat \ Feature тесты
+  /--------\
+ /   Unit   \ Unit тесты (больше всего)
+/------------\
+```
+
+[⬆️ Back to Top](#Оглавление)
+
+# Git Flow
+
+**Git Flow** — это модель ветвления для работы с Git.
+
+## Основные ветки:
+
+### 1. main (master)
+Продакшн-версия кода. Всегда стабильна.
+
+### 2. develop
+Ветка разработки. Интеграция всех фич.
+
+## Вспомогательные ветки:
+
+### 3. feature/*
+Разработка новых функций.
+```bash
+git checkout -b feature/user-auth develop
+# разработка
+git checkout develop
+git merge feature/user-auth
+```
+
+### 4. release/*
+Подготовка к релизу.
+```bash
+git checkout -b release/1.0.0 develop
+# исправление багов
+git checkout main
+git merge release/1.0.0
+git tag 1.0.0
+```
+
+### 5. hotfix/*
+Срочные исправления в продакшене.
+```bash
+git checkout -b hotfix/critical-bug main
+# исправление
+git checkout main
+git merge hotfix/critical-bug
+git checkout develop
+git merge hotfix/critical-bug
+```
+
+## Workflow:
+```
+main     ─────●─────────●────────●──────
+              │         │        │
+release       │    ─────●────●   │
+              │    │         │   │
+develop  ─────●────●─────────●───●──────
+              │    │         │
+feature       ●────●    ●────●
+```
+
+## Альтернативы:
+- **GitHub Flow** — упрощённая версия (только main + feature)
+- **GitLab Flow** — с environment branches
+- **Trunk Based Development** — все работают в одной ветке
+
+[⬆️ Back to Top](#Оглавление)
+
+# REST API методы
+
+**REST (Representational State Transfer)** — архитектурный стиль для создания веб-сервисов.
+
+## HTTP методы:
+
+### 1. GET — получение данных
+```php
+Route::get('/users', [UserController::class, 'index']);
+Route::get('/users/{id}', [UserController::class, 'show']);
+```
+- Идемпотентный (повторные запросы дают тот же результат)
+- Не изменяет данные
+- Можно кэшировать
+
+### 2. POST — создание ресурса
+```php
+Route::post('/users', [UserController::class, 'store']);
+```
+- Не идемпотентный
+- Создаёт новый ресурс
+- Возвращает 201 Created
+
+### 3. PUT — полное обновление
+```php
+Route::put('/users/{id}', [UserController::class, 'update']);
+```
+- Идемпотентный
+- Заменяет весь ресурс
+
+### 4. PATCH — частичное обновление
+```php
+Route::patch('/users/{id}', [UserController::class, 'update']);
+```
+- Идемпотентный
+- Обновляет только указанные поля
+
+### 5. DELETE — удаление
+```php
+Route::delete('/users/{id}', [UserController::class, 'destroy']);
+```
+- Идемпотентный
+- Удаляет ресурс
+- Возвращает 204 No Content
+
+### 6. OPTIONS — доступные методы
+```php
+Route::options('/users', function() {
+    return response()->json([
+        'methods' => ['GET', 'POST', 'PUT', 'DELETE']
+    ]);
+});
+```
+- Используется для CORS
+- Возвращает список доступных методов
+
+### 7. HEAD — как GET, но без тела
+```php
+Route::match(['head'], '/users', [UserController::class, 'index']);
+```
+- Возвращает только заголовки
+- Проверка существования ресурса
+
+## RESTful маршруты в Laravel:
+```php
+Route::apiResource('users', UserController::class);
+```
+
+Создаст:
+```
+GET    /users          index
+POST   /users          store
+GET    /users/{id}     show
+PUT    /users/{id}     update
+DELETE /users/{id}     destroy
+```
+
+## Коды ответов:
+- **200** OK — успешный запрос
+- **201** Created — ресурс создан
+- **204** No Content — успешно, но нет данных
+- **400** Bad Request — неверный запрос
+- **401** Unauthorized — не авторизован
+- **403** Forbidden — нет доступа
+- **404** Not Found — не найдено
+- **422** Unprocessable Entity — ошибка валидации
+- **500** Internal Server Error — ошибка сервера
+
+[⬆️ Back to Top](#Оглавление)
+
+# SQL JOIN
+
+**JOIN** — операция объединения данных из нескольких таблиц.
+
+## Типы JOIN:
+
+### 1. INNER JOIN
+Возвращает только совпадающие записи из обеих таблиц.
+
+```sql
+SELECT users.name, orders.total
+FROM users
+INNER JOIN orders ON users.id = orders.user_id;
+```
+
+```php
+// Laravel
+DB::table('users')
+    ->join('orders', 'users.id', '=', 'orders.user_id')
+    ->select('users.name', 'orders.total')
+    ->get();
+```
+
+### 2. LEFT JOIN (LEFT OUTER JOIN)
+Возвращает все записи из левой таблицы и совпадающие из правой.
+
+```sql
+SELECT users.name, orders.total
+FROM users
+LEFT JOIN orders ON users.id = orders.user_id;
+```
+
+```php
+// Laravel
+DB::table('users')
+    ->leftJoin('orders', 'users.id', '=', 'orders.user_id')
+    ->select('users.name', 'orders.total')
+    ->get();
+```
+
+### 3. RIGHT JOIN (RIGHT OUTER JOIN)
+Возвращает все записи из правой таблицы и совпадающие из левой.
+
+```sql
+SELECT users.name, orders.total
+FROM users
+RIGHT JOIN orders ON users.id = orders.user_id;
+```
+
+### 4. CROSS JOIN
+Декартово произведение (каждая строка с каждой).
+
+```sql
+SELECT users.name, products.name
+FROM users
+CROSS JOIN products;
+```
+
+```php
+// Laravel
+DB::table('users')
+    ->crossJoin('products')
+    ->get();
+```
+
+## Визуализация:
+```
+INNER JOIN:     LEFT JOIN:      RIGHT JOIN:
+   A ∩ B           A + (A ∩ B)      B + (A ∩ B)
+```
+
+## Eloquent отношения:
+```php
+// Вместо JOIN используйте отношения
+$users = User::with('orders')->get();
+
+foreach ($users as $user) {
+    echo $user->orders->sum('total');
+}
+```
+
+[⬆️ Back to Top](#Оглавление)
+
+# Copy-on-Write
+
+**Copy-on-Write (COW)** — это оптимизация в PHP, при которой копирование данных откладывается до момента изменения.
+
+## Как работает:
+
+### 1. Без изменений — данные не копируются
+```php
+$a = ['foo', 'bar']; // Выделяется память
+$b = $a;             // Память НЕ копируется, $b указывает на те же данные
+```
+
+Оба массива указывают на одну область памяти.
+
+### 2. При изменении — создаётся копия
+```php
+$a = ['foo', 'bar'];
+$b = $a;             // Пока данные общие
+$b[] = 'baz';        // Теперь $b получает свою копию
+```
+
+Теперь `$a` и `$b` указывают на разные области памяти.
+
+## Преимущества:
+- ✅ Экономия памяти
+- ✅ Быстрое копирование переменных
+- ✅ Оптимизация при передаче больших массивов
+
+## Пример с функциями:
+```php
+function processArray($data) {
+    // $data не копируется при передаче
+    return count($data); // Чтение не вызывает копирование
+}
+
+function modifyArray($data) {
+    $data[] = 'new'; // Здесь происходит копирование
+    return $data;
+}
+
+$arr = range(1, 1000000);
+processArray($arr);  // Быстро, без копирования
+modifyArray($arr);   // Медленнее, создаётся копия
+```
+
+## Проверка:
+```php
+$a = ['foo'];
+$b = $a;
+
+var_dump(memory_get_usage()); // Память не увеличилась
+
+$b[] = 'bar';
+var_dump(memory_get_usage()); // Память увеличилась
+```
+
+## Вывод:
+PHP автоматически оптимизирует работу с памятью через Copy-on-Write. Не нужно передавать переменные по ссылке для экономии памяти — PHP сам решит, когда копировать данные.
+
+[⬆️ Back to Top](#Оглавление)
+
+# Event Loop
+
+**Event Loop** — это механизм асинхронного выполнения кода, который позволяет обрабатывать множество операций без блокировки.
+
+## Как работает:
+
+### Синхронный код (блокирующий):
+```php
+$data1 = file_get_contents('file1.txt'); // Ждём
+$data2 = file_get_contents('file2.txt'); // Ждём
+echo $data1 . $data2;
+```
+
+### Асинхронный код (неблокирующий):
+```php
+// С ReactPHP
+$loop = React\EventLoop\Loop::get();
+
+$loop->addTimer(1, function() {
+    echo "Выполнено через 1 секунду\n";
+});
+
+$loop->addTimer(2, function() {
+    echo "Выполнено через 2 секунды\n";
+});
+
+$loop->run(); // Запускаем event loop
+```
+
+## Библиотеки для асинхронности в PHP:
+
+### 1. ReactPHP
+```bash
+composer require react/event-loop
+```
+
+```php
+use React\EventLoop\Loop;
+use React\Http\Browser;
+
+$browser = new Browser();
+
+$browser->get('https://api.example.com/users/1')->then(
+    function ($response) {
+        echo $response->getBody();
+    }
+);
+
+Loop::run();
+```
+
+### 2. Amp
+```bash
+composer require amphp/amp
+```
+
+### 3. Swoole (расширение PHP)
+```bash
+pecl install swoole
+```
+
+```php
+Swoole\Coroutine::create(function() {
+    $data = file_get_contents('file.txt');
+    echo $data;
+});
+```
+
+## Применение:
+- Веб-сокеты
+- Длительные HTTP-запросы
+- Обработка очередей
+- Микросервисы
+
+## Вывод:
+PHP изначально синхронный, но с помощью ReactPHP, Amp или Swoole можно реализовать асинхронность и event loop.
+
+[⬆️ Back to Top](#Оглавление)
+
+# Kafka
+
+**Apache Kafka** — это распределённая платформа потоковой передачи данных (message broker).
+
+## Основные концепции:
+
+### 1. Producer (Производитель)
+Отправляет сообщения в Kafka.
+
+### 2. Consumer (Потребитель)
+Читает сообщения из Kafka.
+
+### 3. Topic (Топик)
+Категория, в которую отправляются сообщения.
+
+### 4. Partition (Раздел)
+Топик разделён на партиции для масштабирования.
+
+### 5. Broker
+Сервер Kafka, который хранит данные.
+
+## Kafka vs RabbitMQ:
+
+| **Kafka** | **RabbitMQ** |
+|-----------|-------------|
+| Потоковая обработка | Очереди сообщений |
+| Высокая пропускная способность | Гибкая маршрутизация |
+| Хранит сообщения на диске | Удаляет после обработки |
+| Сложнее в настройке | Проще в использовании |
+
+## Использование в PHP:
+
+### Установка:
+```bash
+composer require enqueue/rdkafka
+```
+
+### Producer:
+```php
+use Enqueue\RdKafka\RdKafkaConnectionFactory;
+
+$factory = new RdKafkaConnectionFactory('kafka://localhost:9092');
+$context = $factory->createContext();
+
+$topic = $context->createTopic('user-events');
+$message = $context->createMessage('User registered');
+
+$context->createProducer()->send($topic, $message);
+```
+
+### Consumer:
+```php
+$consumer = $context->createConsumer($topic);
+
+while (true) {
+    $message = $consumer->receive();
+    echo $message->getBody();
+    $consumer->acknowledge($message);
+}
+```
+
+## Применение:
+- Логирование событий
+- Аналитика в реальном времени
+- Интеграция микросервисов
+- Обработка больших потоков данных
+
+[⬆️ Back to Top](#Оглавление)
+
+# ElasticSearch
+
+**Elasticsearch** — это распределённая поисковая и аналитическая система на основе Apache Lucene.
+
+## Основные возможности:
+- Полнотекстовый поиск
+- Аналитика данных
+- Логирование (ELK Stack)
+- Автодополнение
+- Фасетный поиск
+
+## Основные концепции:
+
+### 1. Index (Индекс)
+Коллекция документов (аналог таблицы в SQL).
+
+### 2. Document (Документ)
+JSON-объект с данными (аналог строки в SQL).
+
+### 3. Field (Поле)
+Ключ-значение в документе (аналог столбца в SQL).
+
+## Использование в Laravel:
+
+### Установка:
+```bash
+composer require elasticsearch/elasticsearch
+```
+
+### Конфигурация:
+```php
+use Elasticsearch\ClientBuilder;
+
+$client = ClientBuilder::create()
+    ->setHosts(['localhost:9200'])
+    ->build();
+```
+
+### Индексация:
+```php
+$params = [
+    'index' => 'users',
+    'id' => 1,
+    'body' => [
+        'name' => 'John Doe',
+        'email' => 'john@example.com',
+    ]
+];
+
+$client->index($params);
+```
+
+### Поиск:
+```php
+$params = [
+    'index' => 'users',
+    'body' => [
+        'query' => [
+            'match' => [
+                'name' => 'John'
+            ]
+        ]
+    ]
+];
+
+$results = $client->search($params);
+```
+
+## Laravel Scout + Elasticsearch:
+```bash
+composer require laravel/scout
+composer require matchish/laravel-scout-elasticsearch
+```
+
+```php
+use Laravel\Scout\Searchable;
+
+class User extends Model {
+    use Searchable;
+    
+    public function toSearchableArray() {
+        return [
+            'name' => $this->name,
+            'email' => $this->email,
+        ];
+    }
+}
+
+// Поиск
+User::search('John')->get();
+```
+
+## ELK Stack:
+- **E**lasticsearch — хранение и поиск
+- **L**ogstash — сбор и обработка логов
+- **K**ibana — визуализация данных
+
+[⬆️ Back to Top](#Оглавление)
+
+# Макросы в Laravel
+
+**Макросы** — это способ добавления пользовательских методов в классы Laravel во время выполнения.
+
+## Зачем нужны?
+- Расширение функциональности без наследования
+- Добавление часто используемых методов
+- Улучшение читаемости кода
+
+## Примеры:
+
+### 1. Макрос для Response
+```php
+// В AppServiceProvider::boot()
+use Illuminate\Support\Facades\Response;
+
+Response::macro('success', function ($data) {
+    return Response::json([
+        'success' => true,
+        'data' => $data
+    ]);
+});
+
+// Использование
+return response()->success(['user' => $user]);
+```
+
+### 2. Макрос для Collection
+```php
+use Illuminate\Support\Collection;
+
+Collection::macro('toUpper', function () {
+    return $this->map(fn($item) => strtoupper($item));
+});
+
+// Использование
+collect(['foo', 'bar'])->toUpper(); // ['FOO', 'BAR']
+```
+
+### 3. Макрос для Query Builder
+```php
+use Illuminate\Database\Query\Builder;
+
+Builder::macro('whereLike', function ($column, $value) {
+    return $this->where($column, 'LIKE', "%{$value}%");
+});
+
+// Использование
+User::whereLike('name', 'John')->get();
+```
+
+### 4. Макрос для Request
+```php
+use Illuminate\Http\Request;
+
+Request::macro('hasAny', function (...$keys) {
+    foreach ($keys as $key) {
+        if ($this->has($key)) {
+            return true;
+        }
+    }
+    return false;
+});
+
+// Использование
+if ($request->hasAny('email', 'phone')) {
+    // ...
+}
+```
+
+## Регистрация макросов:
+
+### В Service Provider:
+```php
+class AppServiceProvider extends ServiceProvider {
+    public function boot() {
+        Response::macro('success', function ($data) {
+            return Response::json(['success' => true, 'data' => $data]);
+        });
+    }
+}
+```
+
+### Отдельный класс для макросов:
+```php
+class ResponseMacros {
+    public function register() {
+        Response::mixin($this);
+    }
+    
+    public function success() {
+        return function ($data) {
+            return Response::json(['success' => true, 'data' => $data]);
+        };
+    }
+}
+
+// В AppServiceProvider
+(new ResponseMacros())->register();
+```
+
+[⬆️ Back to Top](#Оглавление)
+
+# Очереди и Jobs в Laravel
+
+## Очереди (Queues)
+**Очередь** — это механизм отложенного выполнения задач.
+
+### Зачем нужны?
+- Ускорение ответа пользователю
+- Обработка тяжёлых задач в фоне
+- Повторная попытка при ошибках
+
+### Драйверы очередей:
+- `sync` — выполняется сразу (для разработки)
+- `database` — хранится в БД
+- `redis` — быстрее, чем database
+- `sqs` — Amazon SQS
+- `beanstalkd` — специализированный сервер очередей
+
+### Настройка:
+```env
+QUEUE_CONNECTION=redis
+```
+
+## Jobs (Задачи)
+**Job** — это класс, который выполняет определённую задачу.
+
+### Создание Job:
+```bash
+php artisan make:job SendWelcomeEmail
+```
+
+```php
+class SendWelcomeEmail implements ShouldQueue {
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    
+    public function __construct(
+        public User $user
+    ) {}
+    
+    public function handle() {
+        Mail::to($this->user->email)->send(new WelcomeEmail($this->user));
+    }
+}
+```
+
+### Отправка в очередь:
+```php
+// Dispatch
+SendWelcomeEmail::dispatch($user);
+
+// Отложенное выполнение
+SendWelcomeEmail::dispatch($user)->delay(now()->addMinutes(10));
+
+// Указание очереди
+SendWelcomeEmail::dispatch($user)->onQueue('emails');
+
+// Указание соединения
+SendWelcomeEmail::dispatch($user)->onConnection('redis');
+```
+
+### Запуск обработчика очередей:
+```bash
+php artisan queue:work
+php artisan queue:work --queue=emails,default
+php artisan queue:work --tries=3 --timeout=60
+```
+
+## Разница между очередью и Job:
+
+| **Очередь (Queue)** | **Job** |
+|--------------------|---------|
+| Место хранения задач | Сама задача |
+| Драйвер (Redis, DB) | Класс с логикой |
+| Инфраструктура | Бизнес-логика |
+
+## Обработка ошибок:
+```php
+class SendWelcomeEmail implements ShouldQueue {
+    public $tries = 3;          // Количество попыток
+    public $timeout = 120;      // Таймаут в секундах
+    public $backoff = [60, 120]; // Задержка между попытками
+    
+    public function failed(Throwable $exception) {
+        // Логика при неудаче
+        Log::error('Job failed', ['exception' => $exception]);
+    }
+}
+```
+
+## Мониторинг:
+```bash
+php artisan queue:failed        # Список неудачных задач
+php artisan queue:retry all     # Повторить все неудачные
+php artisan queue:flush         # Удалить все неудачные
+```
+
+## Supervisor для продакшена:
+```ini
+[program:laravel-worker]
+process_name=%(program_name)s_%(process_num)02d
+command=php /path/to/artisan queue:work --sleep=3 --tries=3
+autostart=true
+autorestart=true
+numprocs=8
+```
+
+[⬆️ Back to Top](#Оглавление)
+
+# Kubernetes
+
+**Kubernetes (K8s)** — это платформа для автоматизации развертывания, масштабирования и управления контейнеризированными приложениями.
+
+## Основные компоненты:
+
+### 1. Pod (Под)
+Минимальная единица развертывания в Kubernetes. Содержит один или несколько контейнеров.
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-pod
+spec:
+  containers:
+  - name: nginx
+    image: nginx:latest
+    ports:
+    - containerPort: 80
+```
+
+### 2. Deployment (Развертывание)
+Управляет репликами подов и обновлениями.
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: php-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: php-app
+  template:
+    metadata:
+      labels:
+        app: php-app
+    spec:
+      containers:
+      - name: php-fpm
+        image: php:8.2-fpm
+        ports:
+        - containerPort: 9000
+```
+
+### 3. Service (Сервис)
+Обеспечивает сетевой доступ к подам.
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: php-service
+spec:
+  selector:
+    app: php-app
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 9000
+  type: LoadBalancer
+```
+
+### 4. ConfigMap
+Хранит конфигурационные данные.
+
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  APP_ENV: production
+  APP_DEBUG: "false"
+```
+
+### 5. Secret
+Хранит конфиденциальные данные (пароли, токены).
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-secret
+type: Opaque
+data:
+  password: cGFzc3dvcmQxMjM=  # base64 encoded
+```
+
+### 6. Ingress
+Управляет внешним доступом к сервисам (HTTP/HTTPS маршрутизация).
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app-ingress
+spec:
+  rules:
+  - host: example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: php-service
+            port:
+              number: 80
+```
+
+## Основные команды kubectl:
+
+```bash
+# Получить список подов
+kubectl get pods
+
+# Получить детальную информацию о поде
+kubectl describe pod nginx-pod
+
+# Просмотр логов
+kubectl logs nginx-pod
+
+# Применить конфигурацию
+kubectl apply -f deployment.yaml
+
+# Удалить ресурс
+kubectl delete pod nginx-pod
+
+# Масштабирование
+kubectl scale deployment php-app --replicas=5
+
+# Проброс порта для локального доступа
+kubectl port-forward pod/nginx-pod 8080:80
+
+# Выполнить команду в контейнере
+kubectl exec -it nginx-pod -- /bin/bash
+```
+
+## Архитектура Kubernetes:
+
+### Control Plane (Управляющий слой):
+- **API Server** — точка входа для всех команд
+- **etcd** — хранилище конфигурации кластера
+- **Scheduler** — распределяет поды по нодам
+- **Controller Manager** — управляет состоянием кластера
+
+### Worker Nodes (Рабочие узлы):
+- **kubelet** — агент на каждой ноде
+- **kube-proxy** — управляет сетевыми правилами
+- **Container Runtime** — Docker, containerd, CRI-O
+
+## Преимущества Kubernetes:
+- ✅ Автоматическое масштабирование
+- ✅ Самовосстановление (перезапуск упавших контейнеров)
+- ✅ Балансировка нагрузки
+- ✅ Автоматические откаты при ошибках
+- ✅ Управление секретами и конфигурацией
+- ✅ Декларативная конфигурация
+
+## Высокая доступность в Kubernetes:
+
+### 1. Liveness Probe
+Проверяет, жив ли контейнер.
+
+```yaml
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 10
+```
+
+### 2. Readiness Probe
+Проверяет, готов ли контейнер принимать трафик.
+
+```yaml
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 5
+```
+
+### 3. Resource Limits
+Ограничение ресурсов для контейнера.
+
+```yaml
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "500m"
+  limits:
+    memory: "512Mi"
+    cpu: "1000m"
+```
+
+## Мониторинг событий и логов:
+
+```bash
+# Просмотр событий в кластере
+kubectl get events --sort-by=.metadata.creationTimestamp
+
+# Логи всех подов с меткой
+kubectl logs -l app=php-app --all-containers=true
+
+# Следить за логами в реальном времени
+kubectl logs -f nginx-pod
+
+# Проверка состояния нод
+kubectl get nodes
+kubectl describe node node-name
+```
+
+[⬆️ Back to Top](#Оглавление)
+
+# Архитектурные паттерны
+
+Архитектурные паттерны — это проверенные решения для построения распределённых систем и микросервисов.
+
+## 1. API Gateway
+
+**API Gateway** — единая точка входа для всех клиентских запросов к микросервисам.
+
+### Функции:
+- Маршрутизация запросов к нужным сервисам
+- Аутентификация и авторизация
+- Агрегация данных из нескольких сервисов
+- Ограничение скорости (rate limiting)
+- Кэширование ответов
+
+### Пример в Laravel:
+```php
+// API Gateway принимает запрос
+Route::get('/user/{id}/profile', function($id) {
+    // Запросы к разным микросервисам
+    $user = Http::get("http://user-service/api/users/{$id}")->json();
+    $orders = Http::get("http://order-service/api/orders?user_id={$id}")->json();
+    
+    return response()->json([
+        'user' => $user,
+        'orders' => $orders
+    ]);
+});
+```
+
+### Популярные решения:
+- Kong
+- AWS API Gateway
+- Nginx
+- Traefik
+
+## 2. Circuit Breaker
+
+**Circuit Breaker** — паттерн для предотвращения каскадных сбоев в распределённых системах.
+
+### Состояния:
+1. **Closed** (Закрыт) — запросы проходят нормально
+2. **Open** (Открыт) — запросы блокируются, возвращается ошибка
+3. **Half-Open** (Полуоткрыт) — пробные запросы для проверки восстановления
+
+### Пример на PHP:
+```php
+class CircuitBreaker {
+    private int $failureCount = 0;
+    private int $threshold = 5;
+    private string $state = 'closed';
+    
+    public function call(callable $callback) {
+        if ($this->state === 'open') {
+            throw new Exception('Circuit breaker is open');
+        }
+        
+        try {
+            $result = $callback();
+            $this->onSuccess();
+            return $result;
+        } catch (Exception $e) {
+            $this->onFailure();
+            throw $e;
+        }
+    }
+    
+    private function onSuccess() {
+        $this->failureCount = 0;
+        $this->state = 'closed';
+    }
+    
+    private function onFailure() {
+        $this->failureCount++;
+        if ($this->failureCount >= $this->threshold) {
+            $this->state = 'open';
+        }
+    }
+}
+
+// Использование
+$breaker = new CircuitBreaker();
+try {
+    $breaker->call(function() {
+        return Http::get('http://external-api.com/data');
+    });
+} catch (Exception $e) {
+    // Fallback логика
+    return Cache::get('cached_data');
+}
+```
+
+## 3. SAGA Pattern
+
+**SAGA** — паттерн для управления распределёнными транзакциями в микросервисах.
+
+### Типы SAGA:
+
+#### Choreography (Хореография)
+Каждый сервис публикует события, другие сервисы реагируют.
+
+```php
+// Сервис заказов
+class OrderService {
+    public function createOrder($data) {
+        $order = Order::create($data);
+        
+        // Публикуем событие
+        event(new OrderCreated($order));
+        
+        return $order;
+    }
+}
+
+// Сервис оплаты слушает событие
+class PaymentService {
+    public function handle(OrderCreated $event) {
+        $payment = Payment::create([
+            'order_id' => $event->order->id,
+            'amount' => $event->order->total
+        ]);
+        
+        if ($payment->failed) {
+            // Компенсирующая транзакция
+            event(new PaymentFailed($event->order));
+        } else {
+            event(new PaymentSucceeded($event->order));
+        }
+    }
+}
+
+// Сервис заказов слушает неудачу оплаты
+class OrderService {
+    public function handlePaymentFailed(PaymentFailed $event) {
+        // Откат заказа
+        $event->order->update(['status' => 'cancelled']);
+    }
+}
+```
+
+#### Orchestration (Оркестрация)
+Центральный координатор управляет всеми шагами.
+
+```php
+class OrderOrchestrator {
+    public function processOrder($orderData) {
+        DB::beginTransaction();
+        
+        try {
+            // Шаг 1: Создать заказ
+            $order = $this->orderService->create($orderData);
+            
+            // Шаг 2: Зарезервировать товар
+            $this->inventoryService->reserve($order->items);
+            
+            // Шаг 3: Провести оплату
+            $this->paymentService->charge($order->total);
+            
+            // Шаг 4: Отправить уведомление
+            $this->notificationService->send($order);
+            
+            DB::commit();
+        } catch (Exception $e) {
+            // Компенсирующие транзакции
+            $this->inventoryService->release($order->items);
+            $this->paymentService->refund($order->total);
+            $this->orderService->cancel($order);
+            
+            DB::rollBack();
+            throw $e;
+        }
+    }
+}
+```
+
+## 4. CQRS (Command Query Responsibility Segregation)
+
+**CQRS** — разделение операций чтения и записи.
+
+### Преимущества:
+- Независимая оптимизация чтения и записи
+- Разные модели данных для чтения и записи
+- Масштабируемость
+
+### Пример:
+```php
+// Command (Запись)
+class CreateUserCommand {
+    public function __construct(
+        public string $name,
+        public string $email,
+        public string $password
+    ) {}
+}
+
+class CreateUserHandler {
+    public function handle(CreateUserCommand $command) {
+        $user = User::create([
+            'name' => $command->name,
+            'email' => $command->email,
+            'password' => bcrypt($command->password)
+        ]);
+        
+        // Синхронизация с read-моделью
+        event(new UserCreated($user));
+        
+        return $user;
+    }
+}
+
+// Query (Чтение)
+class GetUserQuery {
+    public function __construct(public int $userId) {}
+}
+
+class GetUserHandler {
+    public function handle(GetUserQuery $query) {
+        // Читаем из оптимизированной read-модели
+        return Cache::remember("user.{$query->userId}", 3600, function() use ($query) {
+            return UserReadModel::find($query->userId);
+        });
+    }
+}
+
+// Использование
+$commandBus->dispatch(new CreateUserCommand('John', 'john@example.com', 'password'));
+$user = $queryBus->dispatch(new GetUserQuery(1));
+```
+
+## 5. Event-Driven Architecture
+
+**Event-Driven** — архитектура, основанная на событиях.
+
+```php
+// Публикация события
+class OrderService {
+    public function placeOrder($data) {
+        $order = Order::create($data);
+        
+        event(new OrderPlaced($order));
+        
+        return $order;
+    }
+}
+
+// Подписчики на событие
+class SendOrderConfirmationEmail {
+    public function handle(OrderPlaced $event) {
+        Mail::to($event->order->user)->send(new OrderConfirmation($event->order));
+    }
+}
+
+class UpdateInventory {
+    public function handle(OrderPlaced $event) {
+        foreach ($event->order->items as $item) {
+            Inventory::decrement($item->product_id, $item->quantity);
+        }
+    }
+}
+
+class NotifyWarehouse {
+    public function handle(OrderPlaced $event) {
+        Http::post('http://warehouse-service/api/orders', $event->order->toArray());
+    }
+}
+```
+
+## Сравнение паттернов:
+
+| Паттерн | Применение | Сложность |
+|---------|-----------|-----------|
+| **API Gateway** | Единая точка входа | Низкая |
+| **Circuit Breaker** | Защита от сбоев | Средняя |
+| **SAGA** | Распределённые транзакции | Высокая |
+| **CQRS** | Разделение чтения/записи | Высокая |
+| **Event-Driven** | Асинхронная обработка | Средняя |
+
+[⬆️ Back to Top](#Оглавление)
+
+# Репликация и Шардинг
+
+## Репликация (Replication)
+
+**Репликация** — это процесс копирования данных с одного сервера (master) на другие серверы (slaves/replicas).
+
+### Типы репликации:
+
+#### 1. Master-Slave (Ведущий-Ведомый)
+```
+┌─────────┐
+│ Master  │ ──────┐
+│ (Write) │       │
+└─────────┘       │
+                  ▼
+         ┌─────────────────┐
+         │                 │
+    ┌────▼───┐       ┌─────▼───┐
+    │ Slave1 │       │ Slave2  │
+    │ (Read) │       │ (Read)  │
+    └────────┘       └─────────┘
+```
+
+**Преимущества:**
+- ✅ Масштабирование чтения
+- ✅ Резервное копирование
+- ✅ Аналитика на slave без нагрузки на master
+
+**Недостатки:**
+- ❌ Запись только на master (узкое место)
+- ❌ Задержка репликации (lag)
+
+#### 2. Master-Master (Ведущий-Ведущий)
+Оба сервера могут принимать запросы на запись.
+
+```
+┌─────────┐ ←──→ ┌─────────┐
+│ Master1 │      │ Master2 │
+│ (R/W)   │      │ (R/W)   │
+└─────────┘      └─────────┘
+```
+
+**Проблемы:**
+- Конфликты при одновременной записи
+- Сложность синхронизации
+
+### Настройка репликации в MySQL:
+
+#### Master (my.cnf):
+```ini
+[mysqld]
+server-id = 1
+log-bin = mysql-bin
+binlog-do-db = mydb
+```
+
+#### Slave (my.cnf):
+```ini
+[mysqld]
+server-id = 2
+relay-log = mysql-relay-bin
+```
+
+#### Команды:
+```sql
+-- На Master
+CREATE USER 'replica'@'%' IDENTIFIED BY 'password';
+GRANT REPLICATION SLAVE ON *.* TO 'replica'@'%';
+SHOW MASTER STATUS;
+
+-- На Slave
+CHANGE MASTER TO
+  MASTER_HOST='master_ip',
+  MASTER_USER='replica',
+  MASTER_PASSWORD='password',
+  MASTER_LOG_FILE='mysql-bin.000001',
+  MASTER_LOG_POS=107;
+
+START SLAVE;
+SHOW SLAVE STATUS\G
+```
+
+### В Laravel:
+```php
+// config/database.php
+'mysql' => [
+    'read' => [
+        'host' => ['slave1.example.com', 'slave2.example.com'],
+    ],
+    'write' => [
+        'host' => ['master.example.com'],
+    ],
+    'driver' => 'mysql',
+    'database' => 'mydb',
+],
+
+// Использование
+User::all(); // Читает со slave
+User::create([...]); // Пишет на master
+```
+
+## Шардинг (Sharding)
+
+**Шардинг** — это горизонтальное разделение данных по нескольким серверам.
+
+### Типы шардинга:
+
+#### 1. Горизонтальный шардинг
+Разделение строк таблицы по разным серверам.
+
+```
+Таблица Users:
+┌──────────────┐
+│ Shard 1      │  ID: 1-1000000
+│ users_1      │
+└──────────────┘
+
+┌──────────────┐
+│ Shard 2      │  ID: 1000001-2000000
+│ users_2      │
+└──────────────┘
+
+┌──────────────┐
+│ Shard 3      │  ID: 2000001-3000000
+│ users_3      │
+└──────────────┘
+```
+
+#### 2. Вертикальный шардинг
+Разделение таблиц по разным серверам.
+
+```
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│ Shard 1      │    │ Shard 2      │    │ Shard 3      │
+│ users        │    │ orders       │    │ products     │
+│ profiles     │    │ payments     │    │ categories   │
+└──────────────┘    └──────────────┘    └──────────────┘
+```
+
+### Стратегии шардинга:
+
+#### 1. Range-based (По диапазону)
+```php
+function getShardByUserId($userId) {
+    if ($userId <= 1000000) return 'shard_1';
+    if ($userId <= 2000000) return 'shard_2';
+    return 'shard_3';
+}
+```
+
+#### 2. Hash-based (По хешу)
+```php
+function getShardByUserId($userId) {
+    $shardCount = 3;
+    $shardId = $userId % $shardCount;
+    return "shard_$shardId";
+}
+```
+
+#### 3. Geographic (По географии)
+```php
+function getShardByCountry($country) {
+    return match($country) {
+        'US', 'CA' => 'shard_americas',
+        'DE', 'FR', 'UK' => 'shard_europe',
+        'JP', 'CN', 'KR' => 'shard_asia',
+        default => 'shard_default'
+    };
+}
+```
+
+### Реализация в Laravel:
+
+```php
+// config/database.php
+'connections' => [
+    'shard_1' => [
+        'driver' => 'mysql',
+        'host' => 'shard1.example.com',
+        'database' => 'users_1',
+    ],
+    'shard_2' => [
+        'driver' => 'mysql',
+        'host' => 'shard2.example.com',
+        'database' => 'users_2',
+    ],
+    'shard_3' => [
+        'driver' => 'mysql',
+        'host' => 'shard3.example.com',
+        'database' => 'users_3',
+    ],
+],
+
+// Использование
+class UserRepository {
+    public function findById($userId) {
+        $shard = $this->getShardByUserId($userId);
+        return DB::connection($shard)->table('users')->find($userId);
+    }
+    
+    private function getShardByUserId($userId) {
+        $shardId = ($userId % 3) + 1;
+        return "shard_$shardId";
+    }
+}
+```
+
+### Проблемы шардинга:
+
+#### 1. JOIN между шардами
+```php
+// ❌ Невозможно сделать JOIN между разными шардами
+// Нужно делать запросы отдельно и объединять в приложении
+
+$user = DB::connection('shard_1')->table('users')->find(1);
+$orders = DB::connection('shard_2')->table('orders')
+    ->where('user_id', 1)
+    ->get();
+```
+
+#### 2. Распределённые транзакции
+```php
+// Сложно обеспечить ACID между шардами
+// Используйте SAGA pattern или 2PC (Two-Phase Commit)
+```
+
+#### 3. Ребалансировка
+При добавлении новых шардов нужно перераспределять данные.
+
+## Репликация vs Шардинг:
+
+| Критерий | Репликация | Шардинг |
+|----------|-----------|---------|
+| **Цель** | Масштабирование чтения | Масштабирование записи |
+| **Данные** | Полная копия | Часть данных |
+| **Сложность** | Низкая | Высокая |
+| **JOIN** | Возможен | Сложен |
+| **Применение** | Высоконагруженное чтение | Огромные объёмы данных |
+
+## Комбинирование:
+
+Можно использовать репликацию и шардинг вместе:
+
+```
+Shard 1:
+  Master ──→ Slave1, Slave2
+  
+Shard 2:
+  Master ──→ Slave1, Slave2
+  
+Shard 3:
+  Master ──→ Slave1, Slave2
+```
+
+[⬆️ Back to Top](#Оглавление)
+
+# Балансировщики нагрузки
+
+**Балансировщик нагрузки (Load Balancer)** — распределяет входящий трафик между несколькими серверами.
+
+## Зачем нужны?
+- Распределение нагрузки между серверами
+- Повышение отказоустойчивости
+- Масштабирование приложения
+- Обеспечение высокой доступности
+
+## Алгоритмы балансировки:
+
+### 1. Round Robin (По кругу)
+Поочерёдное распределение запросов.
+
+```
+Запрос 1 → Server 1
+Запрос 2 → Server 2
+Запрос 3 → Server 3
+Запрос 4 → Server 1
+```
+
+### 2. Least Connections (Наименьшее количество соединений)
+Запрос идёт на сервер с наименьшим количеством активных соединений.
+
+### 3. IP Hash
+Запросы с одного IP всегда идут на один и тот же сервер.
+
+```php
+$serverId = crc32($clientIP) % $serverCount;
+```
+
+### 4. Weighted Round Robin
+Серверам назначаются веса в зависимости от мощности.
+
+```
+Server 1 (weight: 3) → получает 3 запроса
+Server 2 (weight: 2) → получает 2 запроса
+Server 3 (weight: 1) → получает 1 запрос
+```
+
+## Nginx как балансировщик:
+
+### Базовая конфигурация:
+```nginx
+upstream backend {
+    server backend1.example.com;
+    server backend2.example.com;
+    server backend3.example.com;
+}
+
+server {
+    listen 80;
+    
+    location / {
+        proxy_pass http://backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+```
+
+### С весами:
+```nginx
+upstream backend {
+    server backend1.example.com weight=3;
+    server backend2.example.com weight=2;
+    server backend3.example.com weight=1;
+}
+```
+
+### Least Connections:
+```nginx
+upstream backend {
+    least_conn;
+    server backend1.example.com;
+    server backend2.example.com;
+}
+```
+
+### IP Hash:
+```nginx
+upstream backend {
+    ip_hash;
+    server backend1.example.com;
+    server backend2.example.com;
+}
+```
+
+### Health Checks:
+```nginx
+upstream backend {
+    server backend1.example.com max_fails=3 fail_timeout=30s;
+    server backend2.example.com max_fails=3 fail_timeout=30s;
+    server backend3.example.com backup;  # Резервный сервер
+}
+```
+
+## HAProxy
+
+**HAProxy** — мощный балансировщик нагрузки для TCP и HTTP.
+
+### Конфигурация:
+```haproxy
+global
+    maxconn 4096
+
+defaults
+    mode http
+    timeout connect 5000ms
+    timeout client 50000ms
+    timeout server 50000ms
+
+frontend http-in
+    bind *:80
+    default_backend servers
+
+backend servers
+    balance roundrobin
+    option httpchk GET /health
+    server server1 192.168.1.10:80 check
+    server server2 192.168.1.11:80 check
+    server server3 192.168.1.12:80 check
+```
+
+### Sticky Sessions (Липкие сессии):
+```haproxy
+backend servers
+    balance roundrobin
+    cookie SERVERID insert indirect nocache
+    server server1 192.168.1.10:80 cookie s1 check
+    server server2 192.168.1.11:80 cookie s2 check
+```
+
+## Envoy (от Lyft)
+
+**Envoy** — современный прокси для микросервисов.
+
+```yaml
+static_resources:
+  listeners:
+  - address:
+      socket_address:
+        address: 0.0.0.0
+        port_value: 80
+    filter_chains:
+    - filters:
+      - name: envoy.filters.network.http_connection_manager
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+          route_config:
+            virtual_hosts:
+            - name: backend
+              domains: ["*"]
+              routes:
+              - match:
+                  prefix: "/"
+                route:
+                  cluster: backend_cluster
+  clusters:
+  - name: backend_cluster
+    connect_timeout: 0.25s
+    type: STRICT_DNS
+    lb_policy: ROUND_ROBIN
+    load_assignment:
+      cluster_name: backend_cluster
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address:
+                address: backend1.example.com
+                port_value: 80
+        - endpoint:
+            address:
+              socket_address:
+                address: backend2.example.com
+                port_value: 80
+```
+
+## Kubernetes Ingress
+
+В Kubernetes балансировка встроена:
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-service
+spec:
+  selector:
+    app: my-app
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 9376
+  type: LoadBalancer
+```
+
+## Сравнение балансировщиков:
+
+| Балансировщик | Применение | Сложность |
+|--------------|-----------|----------|
+| **Nginx** | HTTP/HTTPS, простые случаи | Низкая |
+| **HAProxy** | TCP/HTTP, высокая нагрузка | Средняя |
+| **Envoy** | Микросервисы, Service Mesh | Высокая |
+| **AWS ELB** | Облачные решения | Низкая |
+
+[⬆️ Back to Top](#Оглавление)
+
+# CAP теорема
+
+**CAP теорема** — в распределённой системе невозможно одновременно гарантировать все три свойства:
+
+## Три свойства:
+
+### C — Consistency (Согласованность)
+Все узлы видят одинаковые данные в один момент времени.
+
+```php
+// Пример: После записи все читают новое значение
+$db->set('counter', 100);
+$value1 = $db1->get('counter'); // 100
+$value2 = $db2->get('counter'); // 100 (тоже самое)
+```
+
+### A — Availability (Доступность)
+Каждый запрос получает ответ (успех или ошибку).
+
+```php
+// Система всегда отвечает, даже если часть узлов недоступна
+$response = $api->request(); // Всегда получаем ответ
+```
+
+### P — Partition Tolerance (Устойчивость к разделению)
+Система продолжает работать при разрыве связи между узлами.
+
+```
+Node1 ──X──  Node2  (связь разорвана, но система работает)
+```
+
+## Компромиссы:
+
+В распределённой системе **разделение сети неизбежно**, поэтому выбор между:
+
+### CP (Consistency + Partition Tolerance)
+Приоритет согласованности. При разделении система может стать недоступной.
+
+**Примеры:**
+- MongoDB (в режиме strong consistency)
+- HBase
+- Redis (в режиме синхронной репликации)
+
+```php
+// При недоступности master'а запросы блокируются
+// Гарантируется, что данные всегда актуальные
+try {
+    $data = $db->read('key');
+} catch (UnavailableException $e) {
+    // Система недоступна, но данные согласованы
+}
+```
+
+### AP (Availability + Partition Tolerance)
+Приоритет доступности. Данные могут быть несогласованными.
+
+**Примеры:**
+- Cassandra
+- DynamoDB
+- CouchDB
+
+```php
+// Система всегда доступна, но данные могут быть устаревшими
+$data1 = $node1->read('key'); // версия 1
+$data2 = $node2->read('key'); // версия 2 (другая!)
+```
+
+### CA (Consistency + Availability)
+Возможно только в **нераспределённых** системах (один сервер).
+
+**Примеры:**
+- Традиционные RDBMS (MySQL, PostgreSQL) на одном сервере
+
+## Визуализация:
+
+```
+        Consistency
+            /\
+           /  \
+          /    \
+         /  CP  \
+        /        \
+       /          \
+      /____________\
+ Partition      Availability
+ Tolerance
+      \
+       \    AP
+        \
+```
+
+## Eventual Consistency (Итоговая согласованность)
+
+Компромисс для AP систем:
+
+```php
+// Данные в итоге станут согласованными
+$db->write('counter', 100);
+
+// Сразу после записи:
+$node1->read('counter'); // 100
+$node2->read('counter'); // 99 (ещё не синхронизировалось)
+
+// Через некоторое время:
+$node2->read('counter'); // 100 (синхронизировалось)
+```
+
+## Выбор системы:
+
+| Требование | Выбор | Примеры |
+|-----------|-------|--------|
+| Финансовые транзакции | CP | PostgreSQL, MySQL |
+| Социальные сети | AP | Cassandra, DynamoDB |
+| Кэширование | AP | Redis, Memcached |
+| Аналитика | CP | ClickHouse, Vertica |
+
+[⬆️ Back to Top](#Оглавление)
+
+# OLTP vs OLAP
+
+## OLTP (Online Transaction Processing)
+
+**OLTP** — системы для обработки транзакций в реальном времени.
+
+### Характеристики:
+- ✅ Много коротких транзакций (INSERT, UPDATE, DELETE)
+- ✅ Быстрый отклик
+- ✅ Нормализованные данные
+- ✅ Актуальные данные
+
+### Примеры:
+- Интернет-магазины
+- Банковские системы
+- CRM системы
+
+### Базы данных:
+- MySQL
+- PostgreSQL
+- Oracle
+- SQL Server
+
+### Пример запросов:
+```sql
+-- Создание заказа
+INSERT INTO orders (user_id, total, status) 
+VALUES (123, 99.99, 'pending');
+
+-- Обновление статуса
+UPDATE orders SET status = 'paid' WHERE id = 456;
+
+-- Получение заказа
+SELECT * FROM orders WHERE id = 456;
+```
+
+### В Laravel:
+```php
+// Типичные OLTP операции
+Order::create([
+    'user_id' => 123,
+    'total' => 99.99,
+    'status' => 'pending'
+]);
+
+Order::find(456)->update(['status' => 'paid']);
+```
+
+## OLAP (Online Analytical Processing)
+
+**OLAP** — системы для аналитической обработки данных.
+
+### Характеристики:
+- ✅ Сложные аналитические запросы
+- ✅ Большие объёмы данных
+- ✅ Денормализованные данные (звезда, снежинка)
+- ✅ Исторические данные
+- ✅ Медленные запросы (секунды, минуты)
+
+### Примеры:
+- Бизнес-аналитика
+- Data Warehouses
+- Отчёты и дашборды
+
+### Базы данных:
+- ClickHouse
+- Apache Druid
+- Amazon Redshift
+- Google BigQuery
+- Snowflake
+
+### Пример запросов:
+```sql
+-- Анализ продаж по месяцам
+SELECT 
+    DATE_FORMAT(created_at, '%Y-%m') as month,
+    COUNT(*) as order_count,
+    SUM(total) as revenue,
+    AVG(total) as avg_order_value
+FROM orders
+WHERE created_at >= '2023-01-01'
+GROUP BY month
+ORDER BY month;
+
+-- Топ продуктов по категориям
+SELECT 
+    c.name as category,
+    p.name as product,
+    SUM(oi.quantity) as total_sold,
+    SUM(oi.price * oi.quantity) as revenue
+FROM order_items oi
+JOIN products p ON oi.product_id = p.id
+JOIN categories c ON p.category_id = c.id
+GROUP BY c.name, p.name
+ORDER BY revenue DESC
+LIMIT 10;
+```
+
+## Сравнение:
+
+| Критерий | OLTP | OLAP |
+|---------|------|------|
+| **Цель** | Обработка транзакций | Анализ данных |
+| **Запросы** | Простые, быстрые | Сложные, медленные |
+| **Операции** | INSERT, UPDATE, DELETE | SELECT с агрегацией |
+| **Данные** | Актуальные | Исторические |
+| **Нормализация** | Высокая (3NF) | Низкая (звезда) |
+| **Пользователи** | Много | Мало (аналитики) |
+| **Объём данных** | Гигабайты | Терабайты, петабайты |
+| **Индексы** | B-Tree | Колоночные |
+
+## Схемы данных:
+
+### OLTP (Нормализованная):
+```
+users          orders         order_items
+├─ id          ├─ id          ├─ id
+├─ name        ├─ user_id     ├─ order_id
+└─ email       ├─ total       ├─ product_id
+               └─ status      ├─ quantity
+                              └─ price
+```
+
+### OLAP (Звезда):
+```
+        Fact Table: sales
+        ├─ sale_id
+        ├─ date_id ──→ dim_date
+        ├─ product_id ──→ dim_product
+        ├─ customer_id ──→ dim_customer
+        ├─ quantity
+        └─ revenue
+```
+
+## Гибридный подход (HTAP):
+
+Некоторые БД поддерживают оба режима:
+- **TiDB**
+- **MemSQL**
+- **SAP HANA**
+
+## В Laravel:
+
+```php
+// OLTP - основная БД
+config/database.php:
+'mysql' => [
+    'driver' => 'mysql',
+    'host' => 'oltp-server.com',
+],
+
+// OLAP - аналитическая БД
+'clickhouse' => [
+    'driver' => 'clickhouse',
+    'host' => 'olap-server.com',
+],
+
+// Использование
+Order::create([...]); // OLTP
+
+DB::connection('clickhouse')
+    ->table('orders_analytics')
+    ->selectRaw('toYYYYMM(created_at) as month, sum(total) as revenue')
+    ->groupBy('month')
+    ->get(); // OLAP
+```
+
+[⬆️ Back to Top](#Оглавление)
+
+# Ansible
+
+**Ansible** — это инструмент автоматизации для управления конфигурациями и развертыванием приложений.
+
+## Основные концепции:
+
+### 1. Playbook (Плейбук)
+YAML-файл с описанием задач.
+
+```yaml
+---
+- name: Deploy Laravel Application
+  hosts: webservers
+  become: yes
+  
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+    
+    - name: Install PHP and extensions
+      apt:
+        name:
+          - php8.2-fpm
+          - php8.2-mysql
+          - php8.2-xml
+          - php8.2-mbstring
+        state: present
+    
+    - name: Install Composer
+      shell: |
+        curl -sS https://getcomposer.org/installer | php
+        mv composer.phar /usr/local/bin/composer
+      args:
+        creates: /usr/local/bin/composer
+    
+    - name: Clone repository
+      git:
+        repo: https://github.com/user/laravel-app.git
+        dest: /var/www/laravel
+        version: main
+    
+    - name: Install dependencies
+      composer:
+        command: install
+        working_dir: /var/www/laravel
+    
+    - name: Set permissions
+      file:
+        path: /var/www/laravel/storage
+        state: directory
+        mode: '0775'
+        recurse: yes
+    
+    - name: Run migrations
+      command: php artisan migrate --force
+      args:
+        chdir: /var/www/laravel
+```
+
+### 2. Inventory (Инвентарь)
+Список серверов.
+
+```ini
+[webservers]
+web1.example.com
+web2.example.com
+
+[databases]
+db1.example.com
+db2.example.com
+
+[all:vars]
+ansible_user=deploy
+ansible_python_interpreter=/usr/bin/python3
+```
+
+### 3. Roles (Роли)
+Переиспользуемые наборы задач.
+
+```
+roles/
+└── laravel/
+    ├── tasks/
+    │   └── main.yml
+    ├── handlers/
+    │   └── main.yml
+    ├── templates/
+    │   └── nginx.conf.j2
+    ├── files/
+    └── vars/
+        └── main.yml
+```
+
+**roles/laravel/tasks/main.yml:**
+```yaml
+---
+- name: Install PHP packages
+  apt:
+    name: "{{ php_packages }}"
+    state: present
+
+- name: Configure Nginx
+  template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/sites-available/laravel
+  notify: restart nginx
+
+- name: Enable site
+  file:
+    src: /etc/nginx/sites-available/laravel
+    dest: /etc/nginx/sites-enabled/laravel
+    state: link
+```
+
+**roles/laravel/handlers/main.yml:**
+```yaml
+---
+- name: restart nginx
+  service:
+    name: nginx
+    state: restarted
+```
+
+### 4. Templates (Шаблоны)
+Jinja2 шаблоны для конфигурационных файлов.
+
+**templates/nginx.conf.j2:**
+```nginx
+server {
+    listen 80;
+    server_name {{ domain_name }};
+    root {{ app_root }}/public;
+
+    index index.php;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass unix:/var/run/php/php{{ php_version }}-fpm.sock;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+}
+```
+
+### 5. Variables (Переменные)
+
+**vars/main.yml:**
+```yaml
+php_version: 8.2
+app_root: /var/www/laravel
+domain_name: example.com
+php_packages:
+  - php8.2-fpm
+  - php8.2-mysql
+  - php8.2-xml
+  - php8.2-mbstring
+  - php8.2-curl
+```
+
+## Основные команды:
+
+```bash
+# Запустить playbook
+ansible-playbook -i inventory.ini deploy.yml
+
+# Проверить синтаксис
+ansible-playbook deploy.yml --syntax-check
+
+# Dry-run (проверка без изменений)
+ansible-playbook -i inventory.ini deploy.yml --check
+
+# Запустить с определёнными тегами
+ansible-playbook -i inventory.ini deploy.yml --tags "deploy"
+
+# Выполнить ad-hoc команду
+ansible webservers -i inventory.ini -m ping
+ansible webservers -i inventory.ini -m shell -a "uptime"
+```
+
+## Пример полного playbook для Laravel:
+
+```yaml
+---
+- name: Setup Laravel Application
+  hosts: webservers
+  become: yes
+  
+  vars:
+    app_name: myapp
+    app_root: /var/www/{{ app_name }}
+    php_version: 8.2
+  
+  tasks:
+    - name: Install system packages
+      apt:
+        name:
+          - nginx
+          - git
+          - unzip
+        state: present
+        update_cache: yes
+    
+    - name: Install PHP and extensions
+      apt:
+        name:
+          - php{{ php_version }}-fpm
+          - php{{ php_version }}-mysql
+          - php{{ php_version }}-xml
+          - php{{ php_version }}-mbstring
+          - php{{ php_version }}-curl
+          - php{{ php_version }}-zip
+        state: present
+    
+    - name: Create application directory
+      file:
+        path: "{{ app_root }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: '0755'
+    
+    - name: Deploy application
+      git:
+        repo: https://github.com/user/{{ app_name }}.git
+        dest: "{{ app_root }}"
+        version: main
+      notify: restart php-fpm
+    
+    - name: Install Composer dependencies
+      composer:
+        command: install
+        working_dir: "{{ app_root }}"
+        no_dev: yes
+        optimize_autoloader: yes
+    
+    - name: Copy .env file
+      template:
+        src: env.j2
+        dest: "{{ app_root }}/.env"
+        mode: '0644'
+    
+    - name: Generate application key
+      command: php artisan key:generate
+      args:
+        chdir: "{{ app_root }}"
+    
+    - name: Run migrations
+      command: php artisan migrate --force
+      args:
+        chdir: "{{ app_root }}"
+    
+    - name: Cache config
+      command: php artisan config:cache
+      args:
+        chdir: "{{ app_root }}"
+    
+    - name: Set permissions
+      file:
+        path: "{{ item }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: '0775'
+        recurse: yes
+      loop:
+        - "{{ app_root }}/storage"
+        - "{{ app_root }}/bootstrap/cache"
+    
+    - name: Configure Nginx
+      template:
+        src: nginx.conf.j2
+        dest: /etc/nginx/sites-available/{{ app_name }}
+      notify: restart nginx
+    
+    - name: Enable Nginx site
+      file:
+        src: /etc/nginx/sites-available/{{ app_name }}
+        dest: /etc/nginx/sites-enabled/{{ app_name }}
+        state: link
+      notify: restart nginx
+  
+  handlers:
+    - name: restart nginx
+      service:
+        name: nginx
+        state: restarted
+    
+    - name: restart php-fpm
+      service:
+        name: php{{ php_version }}-fpm
+        state: restarted
+```
+
+## Преимущества Ansible:
+- ✅ Не требует агентов на серверах (работает через SSH)
+- ✅ Простой YAML синтаксис
+- ✅ Идемпотентность (можно запускать много раз)
+- ✅ Большое количество готовых модулей
+
+[⬆️ Back to Top](#Оглавление)
+
+# Составные индексы
+
+**Составной индекс (Composite Index)** — это индекс по нескольким столбцам таблицы.
+
+## Создание:
+
+```sql
+-- Простой индекс
+CREATE INDEX idx_email ON users(email);
+
+-- Составной индекс
+CREATE INDEX idx_user_status_created ON orders(user_id, status, created_at);
+```
+
+## Порядок столбцов важен!
+
+Индекс `(user_id, status, created_at)` работает как:
+
+```
+✅ WHERE user_id = 1
+✅ WHERE user_id = 1 AND status = 'paid'
+✅ WHERE user_id = 1 AND status = 'paid' AND created_at > '2024-01-01'
+✅ WHERE user_id = 1 AND status = 'paid' ORDER BY created_at
+
+❌ WHERE status = 'paid'  (не использует индекс)
+❌ WHERE created_at > '2024-01-01'  (не использует индекс)
+```
+
+## Правило "левого префикса":
+
+Индекс используется, если запрос начинается с **первого столбца** индекса.
+
+```sql
+-- Индекс: (A, B, C)
+
+✅ WHERE A = 1
+✅ WHERE A = 1 AND B = 2
+✅ WHERE A = 1 AND B = 2 AND C = 3
+✅ WHERE A = 1 AND C = 3  (использует только A)
+
+❌ WHERE B = 2
+❌ WHERE C = 3
+❌ WHERE B = 2 AND C = 3
+```
+
+## Примеры:
+
+### 1. Поиск заказов пользователя:
+
+```sql
+-- Создаём индекс
+CREATE INDEX idx_user_status ON orders(user_id, status);
+
+-- Использует индекс
+SELECT * FROM orders 
+WHERE user_id = 123 AND status = 'paid';
+
+-- Тоже использует индекс (только user_id)
+SELECT * FROM orders WHERE user_id = 123;
+
+-- НЕ использует индекс
+SELECT * FROM orders WHERE status = 'paid';
+```
+
+### 2. Сортировка:
+
+```sql
+-- Индекс помогает с сортировкой
+CREATE INDEX idx_created ON posts(user_id, created_at);
+
+-- Быстрый запрос
+SELECT * FROM posts 
+WHERE user_id = 123 
+ORDER BY created_at DESC;
+```
+
+### 3. Покрывающий индекс (Covering Index):
+
+Индекс содержит все нужные данные — не нужно обращаться к таблице.
+
+```sql
+-- Создаём покрывающий индекс
+CREATE INDEX idx_user_email_name ON users(id, email, name);
+
+-- Все данные берутся из индекса
+SELECT id, email, name FROM users WHERE id = 123;
+```
+
+## В Laravel:
+
+### Миграции:
+
+```php
+Schema::table('orders', function (Blueprint $table) {
+    // Простой индекс
+    $table->index('user_id');
+    
+    // Составной индекс
+    $table->index(['user_id', 'status', 'created_at'], 'idx_user_status_created');
+    
+    // Уникальный составной индекс
+    $table->unique(['user_id', 'product_id']);
+});
+```
+
+### Использование:
+
+```php
+// Использует индекс (user_id, status)
+Order::where('user_id', 123)
+     ->where('status', 'paid')
+     ->get();
+
+// Использует индекс для сортировки
+Post::where('user_id', 123)
+    ->orderBy('created_at', 'desc')
+    ->get();
+```
+
+## Когда использовать составные индексы:
+
+✅ **Частые запросы по нескольким столбцам**
+```sql
+WHERE user_id = ? AND status = ?
+```
+
+✅ **Сортировка после фильтрации**
+```sql
+WHERE user_id = ? ORDER BY created_at DESC
+```
+
+✅ **Покрытие всех столбцов запроса**
+```sql
+SELECT a, b, c WHERE a = ? AND b = ?
+```
+
+## Недостатки:
+
+❌ **Замедляют INSERT/UPDATE/DELETE**
+При каждой записи нужно обновлять индексы.
+
+❌ **Занимают место на диске**
+Каждый индекс — это дополнительные данные.
+
+## Проверка использования индекса:
+
+```sql
+EXPLAIN SELECT * FROM orders 
+WHERE user_id = 123 AND status = 'paid';
+```
+
+Смотрите на столбец `key` — там будет название используемого индекса.
+
+## Лучшие практики:
+
+1. **Порядок столбцов**: сначала столбцы с высокой селективностью
+2. **Не создавайте избыточные индексы**
+3. **Используйте EXPLAIN** для проверки
+4. **Мониторьте медленные запросы** и добавляйте индексы по необходимости
 
 [⬆️ Back to Top](#Оглавление)
 

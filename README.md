@@ -68,6 +68,9 @@
 - [Макросы в Laravel](#Макросы-в-Laravel)
 - [Очереди и Jobs в Laravel](#Очереди-и-Jobs-в-Laravel)
 
+### 🎼 Symfony
+- [Symfony](#Symfony)
+
 ### 🧪 Тестирование
 - [TDD](#TDD)
 - [DDD](#DDD)
@@ -5804,6 +5807,380 @@ kubectl rollout undo deployment/<name>
   объект-параметр (DTO) вместо длинного списка аргументов.
 - Запахи кода: длинный метод, God object, дублирование, «магические» значения.
 - С бизнесом: рефакторить там, где часто меняют и часто ломается; крупное — частями, за feature flag.
+
+[⬆️ Back to Top](#Оглавление)
+
+# Symfony
+
+Набор независимых компонентов и фреймворк на их основе. Laravel тоже использует часть из них (HttpFoundation, Console,
+Routing и другие). Примеры ниже для Symfony 6.4 / 7.
+
+## Жизненный цикл запроса
+
+`public/index.php` → `Kernel` → компонент HttpKernel, который по очереди вызывает события:
+
+| Событие | Что происходит |
+|---|---|
+| `kernel.request` | роутинг, firewall |
+| `kernel.controller` | контроллер найден, его можно подменить |
+| `kernel.controller_arguments` | аргументы контроллера подготовлены |
+| `kernel.view` | только если контроллер вернул не `Response` |
+| `kernel.response` | можно изменить ответ |
+| `kernel.terminate` | после отправки ответа (в PHP-FPM) |
+| `kernel.exception` | при исключении |
+
+## Контроллер, роутинг и DTO
+
+```php
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Validator\Constraints as Assert;
+
+final class CreateOrderRequest
+{
+    public function __construct(
+        #[Assert\Positive]
+        public readonly int $productId,
+        #[Assert\Range(min: 1, max: 100)]
+        public readonly int $quantity,
+    ) {}
+}
+
+#[Route('/api/orders')]
+final class OrderController extends AbstractController
+{
+    #[Route('/{id}', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function show(int $id, OrderRepository $orders): JsonResponse
+    {
+        $order = $orders->find($id) ?? throw $this->createNotFoundException();
+
+        return $this->json($order, context: ['groups' => 'order:read']);
+    }
+
+    #[Route('', methods: ['POST'])]
+    public function create(#[MapRequestPayload] CreateOrderRequest $request, OrderService $service): JsonResponse
+    {
+        return $this->json(['id' => $service->create($request)], 201);
+    }
+}
+```
+
+`#[MapRequestPayload]` (с 6.3) десериализует тело запроса в DTO и валидирует его; при ошибке вернётся `422`.
+
+## Сервис-контейнер и DI
+
+- **Autowiring** — зависимости подставляются по типу аргумента конструктора.
+- **Autoconfigure** — сервис получает теги по реализуемому интерфейсу или атрибуту.
+- Сервисы по умолчанию **приватные** и **shared** (один экземпляр на контейнер).
+- Контейнер **компилируется** в PHP-код: ошибки конфигурации видны при сборке, а в продакшене он работает быстро.
+
+```yaml
+# config/services.yaml
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+
+  App\:
+    resource: '../src/'
+
+  App\Payment\PaymentGatewayInterface: '@App\Payment\KaspiGateway'
+```
+
+### Теги и ServiceLocator: выбрать стратегию
+
+```php
+use Psr\Container\ContainerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
+
+#[AutoconfigureTag('app.payment')]
+interface PaymentMethod
+{
+    public static function code(): string;
+
+    public function pay(int $amount): void;
+}
+
+final class PaymentProcessor
+{
+    public function __construct(
+        #[AutowireLocator('app.payment', defaultIndexMethod: 'code')]
+        private ContainerInterface $methods,
+    ) {}
+
+    public function process(string $code, int $amount): void
+    {
+        $this->methods->get($code)->pay($amount); // создаётся только нужный сервис
+    }
+}
+```
+
+**Compiler Pass** — код, который изменяет определения сервисов во время компиляции контейнера (реализует
+`CompilerPassInterface::process()`).
+
+## Doctrine ORM
+
+Паттерн **Data Mapper**: сущность — обычный объект и не знает о базе, сохранением занимается `EntityManager`. В Eloquent
+(**Active Record**) модель сохраняет себя сама.
+
+```php
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: OrderRepository::class)]
+#[ORM\Table(name: 'orders')]
+#[ORM\Index(columns: ['status', 'created_at'])]
+class Order
+{
+    #[ORM\Id, ORM\GeneratedValue, ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 20)]
+    private string $status = 'new';
+
+    #[ORM\Column]
+    private \DateTimeImmutable $createdAt;
+
+    #[ORM\OneToMany(targetEntity: OrderItem::class, mappedBy: 'order', cascade: ['persist'])]
+    private Collection $items;
+}
+```
+
+```php
+$entityManager->persist($order); // только отметить для сохранения
+$entityManager->flush();         // выполнить SQL в транзакции
+```
+
+- **Unit of Work** отслеживает изменения объектов и на `flush()` пишет всё разом.
+- **Identity Map:** повторный `find()` того же id возвращает тот же объект без запроса.
+- Для уже загруженной сущности `persist()` перед `flush()` не нужен.
+
+### N+1 в Doctrine
+
+```php
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+
+class OrderRepository extends ServiceEntityRepository
+{
+    public function findWithItems(string $status): array
+    {
+        return $this->createQueryBuilder('o')
+            ->leftJoin('o.items', 'i')
+            ->addSelect('i') // без этого связь догрузится отдельными запросами
+            ->andWhere('o.status = :status')
+            ->setParameter('status', $status)
+            ->getQuery()
+            ->getResult();
+    }
+}
+```
+
+При fetch join коллекции и `setMaxResults()` используйте `Paginator`, иначе лимит применится к строкам, а не к заказам.
+Большие выборки обрабатывайте через `toIterable()` и периодический `clear()`.
+
+### Блокировки
+
+```php
+use Doctrine\DBAL\LockMode;
+
+// пессимистичная: SELECT ... FOR UPDATE
+$entityManager->wrapInTransaction(function () use ($entityManager, $id, $amount) {
+    $account = $entityManager->find(Account::class, $id, LockMode::PESSIMISTIC_WRITE);
+    $account->withdraw($amount);
+});
+```
+
+```php
+// оптимистичная: при конфликте flush() бросит OptimisticLockException
+#[ORM\Version]
+#[ORM\Column]
+private int $version = 1;
+```
+
+### Миграции
+
+```bash
+php bin/console make:migration
+php bin/console doctrine:migrations:migrate
+```
+
+## События
+
+```php
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+
+final readonly class OrderCreated
+{
+    public function __construct(public int $orderId) {}
+}
+
+#[AsEventListener]
+final class SendOrderEmail
+{
+    public function __invoke(OrderCreated $event): void
+    {
+        // отправить письмо
+    }
+}
+
+// в сервисе
+$dispatcher->dispatch(new OrderCreated($orderId));
+```
+
+**Listener** подписывается конфигурацией или атрибутом, **Subscriber** сам перечисляет события в
+`getSubscribedEvents()`. Оба выполняются синхронно; для фона нужен Messenger.
+
+## Messenger: очереди
+
+```php
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Component\Messenger\MessageBusInterface;
+
+final readonly class GenerateReport
+{
+    public function __construct(public int $reportId) {}
+}
+
+#[AsMessageHandler]
+final class GenerateReportHandler
+{
+    public function __invoke(GenerateReport $message): void
+    {
+        // обработчик должен быть идемпотентным
+    }
+}
+
+// в сервисе
+$bus->dispatch(new GenerateReport($reportId));
+```
+
+```yaml
+# config/packages/messenger.yaml
+framework:
+  messenger:
+    failure_transport: failed
+    transports:
+      async:
+        dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+        retry_strategy:
+          max_retries: 3
+          delay: 1000
+          multiplier: 2
+      failed: 'doctrine://default?queue_name=failed'
+    routing:
+      'App\Message\GenerateReport': async
+```
+
+```bash
+php bin/console messenger:consume async --time-limit=3600 --memory-limit=128M
+php bin/console messenger:failed:retry
+```
+
+Без `routing` сообщение обрабатывается сразу, синхронно.
+
+## Консольные команды
+
+```php
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+
+#[AsCommand(name: 'app:orders:cleanup', description: 'Удаляет старые черновики')]
+final class CleanupOrdersCommand extends Command
+{
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $output->writeln('Готово');
+
+        return Command::SUCCESS;
+    }
+}
+```
+
+## Security
+
+- **Firewall** — как пользователь аутентифицируется на группе URL.
+- **Authenticator** — проверяет учётные данные (форма, токен).
+- **Access control / роли** — грубая проверка доступа.
+- **Voter** — проверка права на конкретный объект.
+
+```php
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+
+final class OrderVoter extends Voter
+{
+    protected function supports(string $attribute, mixed $subject): bool
+    {
+        return $attribute === 'ORDER_VIEW' && $subject instanceof Order;
+    }
+
+    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
+    {
+        return $subject->getOwner() === $token->getUser();
+    }
+}
+
+// в контроллере
+$this->denyAccessUnlessGranted('ORDER_VIEW', $order);
+```
+
+## Окружения и конфигурация
+
+- `APP_ENV`: `dev`, `test`, `prod`.
+- `.env` в репозитории хранит значения по умолчанию, `.env.local` не коммитится; секреты — через переменные окружения или
+  `secrets:set`.
+- **Bundle** — подключаемый модуль (аналог пакета с service provider в Laravel).
+
+```bash
+php bin/console debug:router
+php bin/console debug:container
+php bin/console debug:autowiring
+php bin/console cache:clear
+```
+
+## Тесты
+
+```php
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+final class OrderApiTest extends WebTestCase
+{
+    public function testUnknownOrderReturns404(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/api/orders/999999');
+
+        self::assertResponseStatusCodeSame(404);
+    }
+}
+```
+
+`TestCase` — unit без ядра, `KernelTestCase` — с контейнером, `WebTestCase` — с HTTP-запросами.
+
+## Symfony и Laravel
+
+| | Symfony | Laravel |
+|---|---|---|
+| ORM | Doctrine (Data Mapper) | Eloquent (Active Record) |
+| Контейнер | компилируется | разрешает зависимости в рантайме |
+| Конфигурация | YAML, PHP, атрибуты | PHP-файлы |
+| Шаблоны | Twig | Blade |
+| Очереди | Messenger | Queues и Jobs |
+| Доступ к объекту | Voter | Policy |
+| Расширения | Bundle | Package и Service Provider |
+
+## Частые вопросы
+
+- **Чем `persist()` отличается от `flush()`?** Первый ставит объект на отслеживание, второй выполняет SQL.
+- **Почему сервисы приватные?** Чтобы получать их через DI, а неиспользуемые контейнер мог удалить.
+- **Что такое autowiring и что делать с двумя реализациями интерфейса?** Задать alias или `#[Autowire(service: ...)]`.
+- **Listener или Subscriber?** Разница в том, где описана подписка.
+- **Зачем компиляция контейнера?** Скорость и ранняя проверка зависимостей.
 
 [⬆️ Back to Top](#Оглавление)
 

@@ -52,6 +52,10 @@
 - [SQL Injection](#SQL-Injection)
 - [Репликация и Шардинг](#Репликация-и-Шардинг)
 - [OLTP vs OLAP](#OLTP-vs-OLAP)
+- [Race Condition](#Race-Condition)
+- [Идемпотентность и защита от повторного списания](#Идемпотентность-и-защита-от-повторного-списания)
+- [MongoDB](#MongoDB)
+- [Выбор СУБД и движки хранения](#Выбор-СУБД-и-движки-хранения)
 
 ### 🚀 Laravel
 - [Eloquent ORM](#Eloquent-ORM)
@@ -81,12 +85,17 @@
 - [Kubernetes](#Kubernetes)
 - [CICD](#CICD)
 - [Ansible](#Ansible)
+- [Жизненный цикл HTTP-запроса](#Жизненный-цикл-HTTP-запроса)
+- [Linux](#Linux)
+- [Мониторинг и логирование](#Мониторинг-и-логирование)
+- [Production-образ Docker и отладка в Kubernetes](#Production-образ-Docker-и-отладка-в-Kubernetes)
 - [Балансировщики нагрузки](#Балансировщики-нагрузки)
 
 ### 📨 Очереди и Кэширование
 - [Redis](#Redis)
 - [RabbitMQ](#RabbitMQ)
 - [Kafka](#Kafka)
+- [Очереди: продвинутые темы](#Очереди-продвинутые-темы)
 
 ### 🔍 Инструменты и API
 - [Psalm](#Psalm)
@@ -99,6 +108,9 @@
 - [Git Flow](#Git-Flow)
 
 ### 📝 Дополнительно
+- [Рефакторинг](#Рефакторинг)
+- [Короткие ответы на частые вопросы](#Короткие-ответы-на-частые-вопросы)
+- [Самопроверка по грейдам Kolesa](#Самопроверка-по-грейдам-Kolesa)
 - [Дополнить](#Дополнить)
 
 ## PHP-FPM
@@ -169,7 +181,7 @@ OPCache — обязателен для продакшена, так как он
 ✅ `final` – запрещает переопределение метода или наследование класса.  
 ✅ PHP поддерживает только **одиночное наследование**.
 
-2. Полиморфизм - изменение решение проблемы разными способами в child классах
+2. Полиморфизм — один и тот же интерфейс, разные реализации: вызывающий код не знает, с каким именно классом работает
 
 ### Итог
 
@@ -339,7 +351,7 @@ PHP (Hypertext Preprocessor) — это скриптовый язык прогр
 - Объектно-ориентированный (ООП) — начиная с версии 5.0 поддерживает классы, наследование, интерфейсы. 
 - Поддерживает функциональный стиль — есть анонимные функции, замыкания и стрелочные функции. 
 - Расширяемый — можно подключать модули и сторонние библиотеки (например, через Composer). 
-- Многопоточный (в FPM и CLI-режиме) — но чаще используется как однопоточный язык.
+- Один поток на запрос: параллельность в PHP-FPM достигается несколькими процессами-воркерами.
 
 [⬆️ Back to Top](#Оглавление)
 
@@ -1015,6 +1027,8 @@ JIT-компилятор компилирует PHP-код в нативный �
 ✅ До JIT: Код интерпретировался каждый раз, даже при наличии OPcache.
 ✅ С JIT: Часто используемые участки кода компилируются один раз и выполняются быстрее.
 
+⚠️ На обычных веб-приложениях прирост от JIT небольшой: время уходит на базу и сеть. Заметен он на вычислениях.
+
 🚀 Вывод: До JIT PHP зависел от OPcache, но всегда работал как интерпретатор. JIT впервые позволил преобразовывать код в
 машинные инструкции, приближая PHP к компилируемым языкам.
 
@@ -1072,7 +1086,7 @@ JIT-компилятор компилирует PHP-код в нативный �
 - Интерфейс: Может быть реализовано несколькими классами, так как поддерживается множественное наследование.
 
 3. Поля класса:
-- Абстрактный класс: Может содержать поля, которые могут быть как абстрактными, так и конкретными.
+- Абстрактный класс: Может содержать свойства (абстрактные свойства появились только в PHP 8.4).
 - Интерфейс: Не может содержать переменных, кроме констант.
 
 4. Пример использования:
@@ -1171,7 +1185,7 @@ DRY – Don’t repeat yourself – принцип призывает Вас н�
    Индекс на несколько колонок, полезен при сложных WHERE или ORDER BY.
 5. FULLTEXT INDEX (Полнотекстовый индекс)
    Используется для поиска по тексту в больших текстовых полях (TEXT, VARCHAR).
-   Работает только в MySQL InnoDB/MariaDB.
+   Поддерживается в InnoDB и MyISAM (MySQL, MariaDB), типы CHAR, VARCHAR, TEXT.
 6. SPATIAL INDEX (Пространственный индекс)
    Используется для географических данных (POINT, POLYGON).
    Работает только с MyISAM/InnoDB в MySQL.
@@ -1216,7 +1230,7 @@ DRY – Don’t repeat yourself – принцип призывает Вас н�
 - Атомарность – либо выполняются все запросы, либо ни один. 
 - Консистентность – данные остаются в корректном состоянии. 
 - Изолированность – параллельные транзакции не мешают друг другу. 
-- Надёжность – даже при сбое БД вернётся в исходное состояние.
+- Надёжность – зафиксированные (commit) изменения сохраняются даже при сбое, незавершённые откатываются.
 
 ### 🚀 Вывод: Зачем нужны транзакции?
 - **Гарантия целостности данных** – если что-то пошло не так, все изменения откатываются.
@@ -1271,8 +1285,14 @@ ACID — это набор принципов, который описывает
 | `Repeatable Read`         | ❌ Частичная защита (гарантирует, что **одни и те же строки не изменятся**, но **новые строки могут появляться**) |
 | **`Serializable` (🔒)**   | ✅ **Полная защита** (блокирует **вставку новых строк**, гарантируя **одинаковый набор данных** в пределах транзакции) |
 
-```
+Таблица описывает стандарт SQL. В MySQL InnoDB на `Repeatable Read` (уровень по умолчанию) обычный `SELECT` читает
+снимок (MVCC) и фантомов не видит, а блокирующие чтения защищены next-key блокировками.
+
+```sql
 SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+```
+
+```php
 DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
 ```
 
@@ -1393,6 +1413,7 @@ XREAD COUNT 2 STREAMS mystream 0
    Описание: Redis предоставляет расширение для работы с графами (RedisGraph), позволяя хранить и обрабатывать графовые
    структуры (узлы и связи).
    Операции: GRAPH.QUERY, GRAPH.PROFILE, и др.
+   ⚠️ Разработка RedisGraph прекращена.
 9. HyperLogLogs
    Описание: Используется для приближённого подсчёта уникальных элементов с ограничением по памяти. Очень эффективен для
    статистики по большим данным.
@@ -1701,7 +1722,6 @@ CI/CD (Continuous Integration / Continuous Deployment) — это практик
 - Обеспечивает стабильность и предсказуемость релизов.
 
 Для Laravel и Vue можно настроить CI/CD через GitHub Actions, GitLab CI/CD, Jenkins, GitHub Actions или Laravel Forge.
-Хотите помочь с настройкой?
 
 [⬆️ Back to Top](#Оглавление)
 
@@ -3060,7 +3080,7 @@ composer require elasticsearch/elasticsearch
 
 ### Конфигурация:
 ```php
-use Elasticsearch\ClientBuilder;
+use Elastic\Elasticsearch\ClientBuilder; // клиент 8.x
 
 $client = ClientBuilder::create()
     ->setHosts(['localhost:9200'])
@@ -3096,6 +3116,33 @@ $params = [
 
 $results = $client->search($params);
 ```
+
+## match и term
+
+- `match` — полнотекстовый поиск: запрос проходит анализатор. Для полей `text`.
+- `term` — точное совпадение без анализа. Для `keyword`, чисел, дат, boolean.
+- `bool`: `must` (влияет на релевантность), `filter` (не влияет, кешируется), `should`, `must_not`.
+
+```json
+GET ads/_search
+{
+  "query": {
+    "bool": {
+      "must":   [{"match": {"title": "квартира у парка"}}],
+      "filter": [{"term": {"city": "almaty"}}, {"range": {"price": {"lte": 300000}}}]
+    }
+  },
+  "sort": [{"created_at": "desc"}],
+  "from": 0,
+  "size": 20,
+  "aggs": {
+    "by_rooms":  {"terms": {"field": "rooms"}},
+    "avg_price": {"avg": {"field": "price"}}
+  }
+}
+```
+
+Глубокая пагинация: `from + size` по умолчанию ограничены 10 000, дальше используют `search_after`.
 
 ## Laravel Scout + Elasticsearch:
 ```bash
@@ -3604,49 +3651,68 @@ Route::get('/user/{id}/profile', function($id) {
 3. **Half-Open** (Полуоткрыт) — пробные запросы для проверки восстановления
 
 ### Пример на PHP:
+
+Состояние хранится в кеше: в PHP-FPM свойства объекта не переживают запрос.
+
 ```php
-class CircuitBreaker {
-    private int $failureCount = 0;
-    private int $threshold = 5;
-    private string $state = 'closed';
-    
-    public function call(callable $callback) {
-        if ($this->state === 'open') {
-            throw new Exception('Circuit breaker is open');
+class CircuitBreaker
+{
+    public function __construct(
+        private string $name,
+        private int $threshold = 5,
+        private int $retryAfter = 30,
+    ) {}
+
+    public function call(callable $callback): mixed
+    {
+        $openedAt = Cache::get("cb:{$this->name}:opened_at");
+
+        if ($openedAt !== null) {
+            $tooEarly = time() - $openedAt < $this->retryAfter;
+
+            // Half-Open: пропускаем только один пробный запрос
+            if ($tooEarly || ! Cache::add("cb:{$this->name}:probe", 1, $this->retryAfter)) {
+                throw new CircuitOpenException();
+            }
         }
-        
+
         try {
             $result = $callback();
-            $this->onSuccess();
-            return $result;
-        } catch (Exception $e) {
-            $this->onFailure();
+        } catch (Throwable $e) {
+            $this->onFailure(halfOpen: $openedAt !== null);
+
             throw $e;
         }
+
+        $this->reset();
+
+        return $result;
     }
-    
-    private function onSuccess() {
-        $this->failureCount = 0;
-        $this->state = 'closed';
+
+    private function onFailure(bool $halfOpen): void
+    {
+        Cache::add("cb:{$this->name}:failures", 0, 60);
+
+        if ($halfOpen || Cache::increment("cb:{$this->name}:failures") >= $this->threshold) {
+            Cache::forever("cb:{$this->name}:opened_at", time());
+            Cache::forget("cb:{$this->name}:probe");
+        }
     }
-    
-    private function onFailure() {
-        $this->failureCount++;
-        if ($this->failureCount >= $this->threshold) {
-            $this->state = 'open';
+
+    private function reset(): void
+    {
+        foreach (['failures', 'opened_at', 'probe'] as $key) {
+            Cache::forget("cb:{$this->name}:{$key}");
         }
     }
 }
 
 // Использование
-$breaker = new CircuitBreaker();
 try {
-    $breaker->call(function() {
-        return Http::get('http://external-api.com/data');
-    });
-} catch (Exception $e) {
-    // Fallback логика
-    return Cache::get('cached_data');
+    return (new CircuitBreaker('external-api'))
+        ->call(fn () => Http::timeout(3)->get('http://external-api.com/data')->throw()->json());
+} catch (Throwable $e) {
+    return Cache::get('cached_data'); // fallback
 }
 ```
 
@@ -4344,7 +4410,9 @@ Node1 ──X──  Node2  (связь разорвана, но система 
 **Примеры:**
 - MongoDB (в режиме strong consistency)
 - HBase
-- Redis (в режиме синхронной репликации)
+- etcd, ZooKeeper
+
+⚠️ Репликация Redis асинхронная, строгую согласованность она не гарантирует.
 
 ```php
 // При недоступности master'а запросы блокируются
@@ -4586,6 +4654,321 @@ DB::connection('clickhouse')
     ->selectRaw('toYYYYMM(created_at) as month, sum(total) as revenue')
     ->groupBy('month')
     ->get(); // OLAP
+```
+
+[⬆️ Back to Top](#Оглавление)
+
+# Race Condition
+
+**Race Condition (Состояние гонки)** — это ситуация, когда два или более процесса/запроса одновременно пытаются изменить одни и те же данные, что приводит к непредсказуемым результатам и потере данных.
+
+## Проблема:
+
+### Пример: Два запроса на обновление баланса
+
+```php
+// Запрос 1: Пополнение баланса на 100
+$user = User::find(1);
+$balance = $user->balance; // 1000
+$user->balance = $balance + 100; // 1100
+$user->save();
+
+// Запрос 2: Списание 50 (выполняется одновременно)
+$user = User::find(1);
+$balance = $user->balance; // 1000 (прочитали до сохранения первого запроса)
+$user->balance = $balance - 50; // 950
+$user->save(); // Перезаписывает результат первого запроса!
+
+// Итог: баланс = 950 вместо 1050
+```
+
+## Решения:
+
+### 1. Row-Level Locks (SELECT ... FOR UPDATE)
+
+Блокировка строки на время транзакции:
+
+```php
+DB::transaction(function () {
+    // Блокируем строку для обновления
+    $user = User::where('id', 1)
+        ->lockForUpdate() // SELECT ... FOR UPDATE
+        ->first();
+    
+    $user->balance += 100;
+    $user->save();
+    
+    // Блокировка снимается после commit
+});
+```
+
+**SQL эквивалент:**
+```sql
+BEGIN;
+SELECT * FROM users WHERE id = 1 FOR UPDATE;
+UPDATE users SET balance = balance + 100 WHERE id = 1;
+COMMIT;
+```
+
+### 2. Optimistic Locking (Version Control)
+
+Использование поля `version` для контроля конкурентных изменений:
+
+```php
+// Миграция
+Schema::table('users', function (Blueprint $table) {
+    $table->integer('version')->default(0);
+});
+
+// Модель
+class User extends Model
+{
+    protected $fillable = ['balance', 'version'];
+}
+
+// Использование
+try {
+    DB::transaction(function () {
+        $user = User::find(1);
+        $currentVersion = $user->version;
+        
+        $user->balance += 100;
+        $user->version += 1;
+        
+        // Обновляем только если version не изменился
+        $affected = DB::table('users')
+            ->where('id', $user->id)
+            ->where('version', $currentVersion)
+            ->update([
+                'balance' => $user->balance,
+                'version' => $user->version
+            ]);
+        
+        if ($affected === 0) {
+            throw new OptimisticLockException('Данные были изменены другим процессом');
+        }
+    });
+} catch (OptimisticLockException $e) {
+    // Повторить операцию или сообщить пользователю
+    Log::error('Race condition detected: ' . $e->getMessage());
+}
+```
+
+**SQL эквивалент:**
+```sql
+UPDATE users 
+SET balance = balance + 100, version = version + 1
+WHERE id = 1 AND version = 5;
+
+-- Если affected_rows = 0, значит version изменился
+```
+
+### 3. Atomic Operations
+
+Использование атомарных операций на уровне БД:
+
+```php
+// Вместо read-modify-write
+User::where('id', 1)->increment('balance', 100);
+
+// SQL: UPDATE users SET balance = balance + 100 WHERE id = 1
+```
+
+### 4. Distributed Locks (Redis)
+
+Для распределённых систем:
+
+```php
+use Illuminate\Support\Facades\Cache;
+
+$lock = Cache::lock('user:1:balance', 10); // 10 секунд
+
+if ($lock->get()) {
+    try {
+        $user = User::find(1);
+        $user->balance += 100;
+        $user->save();
+    } finally {
+        $lock->release();
+    }
+} else {
+    throw new Exception('Не удалось получить блокировку');
+}
+```
+
+## Best Practices:
+
+### 1. Try-Catch блоки
+
+```php
+try {
+    DB::transaction(function () {
+        $user = User::lockForUpdate()->find(1);
+        $user->balance += 100;
+        $user->save();
+    });
+} catch (QueryException $e) {
+    Log::error('Database error: ' . $e->getMessage());
+    throw new ServiceException('Не удалось обновить баланс');
+} catch (Exception $e) {
+    Log::error('Unexpected error: ' . $e->getMessage());
+    throw $e;
+}
+```
+
+### 2. Timeout и SLA контроль
+
+```php
+// Установка timeout для блокировки
+DB::transaction(function () {
+    // Ожидание блокировки максимум 5 секунд
+    DB::statement('SET innodb_lock_wait_timeout = 5');
+    
+    $user = User::lockForUpdate()->find(1);
+    $user->balance += 100;
+    $user->save();
+});
+
+// Мониторинг времени выполнения
+$startTime = microtime(true);
+
+// ... операция ...
+
+$duration = microtime(true) - $startTime;
+if ($duration > 1.0) { // SLA: 1 секунда
+    Log::warning("Slow operation: {$duration}s");
+}
+```
+
+### 3. Idempotency (Идемпотентность)
+
+Гарантия, что повтор запроса не выполнит операцию второй раз. Проверки `SELECT` перед вставкой недостаточно: два
+параллельных запроса оба не найдут запись. Нужен уникальный индекс. Подробно:
+[Идемпотентность и защита от повторного списания](#Идемпотентность-и-защита-от-повторного-списания).
+
+### 4. Логирование
+
+```php
+use Illuminate\Support\Facades\Log;
+
+class BalanceService
+{
+    public function updateBalance(int $userId, float $amount)
+    {
+        Log::info('Balance update started', [
+            'user_id' => $userId,
+            'amount' => $amount,
+            'timestamp' => now()
+        ]);
+        
+        try {
+            DB::transaction(function () use ($userId, $amount) {
+                $user = User::lockForUpdate()->find($userId);
+                $oldBalance = $user->balance;
+                
+                $user->balance += $amount;
+                $user->save();
+                
+                Log::info('Balance updated successfully', [
+                    'user_id' => $userId,
+                    'old_balance' => $oldBalance,
+                    'new_balance' => $user->balance,
+                    'amount' => $amount
+                ]);
+            });
+        } catch (Exception $e) {
+            Log::error('Balance update failed', [
+                'user_id' => $userId,
+                'amount' => $amount,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            throw $e;
+        }
+    }
+}
+```
+
+## Сравнение подходов:
+
+| Подход | Преимущества | Недостатки | Когда использовать |
+|--------|-------------|------------|-------------------|
+| **SELECT FOR UPDATE** | ✅ Гарантированная блокировка<br>✅ Простота | ❌ Блокирует другие запросы<br>❌ Риск deadlock | Критичные операции (платежи) |
+| **Optimistic Locking** | ✅ Не блокирует<br>✅ Высокая производительность | ❌ Требует повторных попыток<br>❌ Усложняет код | Редкие конфликты |
+| **Atomic Operations** | ✅ Самый быстрый<br>✅ Нет race condition | ❌ Ограниченные операции | Простые инкременты/декременты |
+| **Distributed Locks** | ✅ Работает в кластере | ❌ Зависимость от Redis<br>❌ Сложность | Микросервисы |
+
+## Пример полного решения:
+
+```php
+class TransferService
+{
+    public function transfer(int $fromUserId, int $toUserId, float $amount, string $idempotencyKey)
+    {
+        $startTime = microtime(true);
+        
+        try {
+            DB::transaction(function () use ($fromUserId, $toUserId, $amount, $idempotencyKey) {
+                // Timeout control
+                DB::statement('SET innodb_lock_wait_timeout = 5');
+                
+                // UNIQUE(idempotency_key): сначала занимаем ключ, дубль упадёт здесь
+                $transfer = Transfer::create([
+                    'idempotency_key' => $idempotencyKey,
+                    'from_user_id' => $fromUserId,
+                    'to_user_id' => $toUserId,
+                    'amount' => $amount,
+                    'status' => 'completed'
+                ]);
+                
+                // Lock rows in consistent order to avoid deadlock
+                $users = User::whereIn('id', [$fromUserId, $toUserId])
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
+                
+                $fromUser = $users[$fromUserId];
+                $toUser = $users[$toUserId];
+                
+                if ($fromUser->balance < $amount) {
+                    throw new InsufficientFundsException();
+                }
+                
+                $fromUser->balance -= $amount;
+                $toUser->balance += $amount;
+                
+                $fromUser->save();
+                $toUser->save();
+                
+                Log::info('Transfer completed', [
+                    'from' => $fromUserId,
+                    'to' => $toUserId,
+                    'amount' => $amount
+                ]);
+            });
+            
+            // SLA monitoring
+            $duration = microtime(true) - $startTime;
+            if ($duration > 1.0) {
+                Log::warning("Slow transfer: {$duration}s");
+            }
+            
+        } catch (UniqueConstraintViolationException) {
+            return; // этот перевод уже выполнен
+        } catch (Exception $e) {
+            Log::error('Transfer failed', [
+                'from' => $fromUserId,
+                'to' => $toUserId,
+                'amount' => $amount,
+                'error' => $e->getMessage()
+            ]);
+            
+            throw $e;
+        }
+    }
+}
 ```
 
 [⬆️ Back to Top](#Оглавление)
@@ -5055,6 +5438,405 @@ WHERE user_id = 123 AND status = 'paid';
 2. **Не создавайте избыточные индексы**
 3. **Используйте EXPLAIN** для проверки
 4. **Мониторьте медленные запросы** и добавляйте индексы по необходимости
+
+[⬆️ Back to Top](#Оглавление)
+
+# Идемпотентность и защита от повторного списания
+
+**Идемпотентная операция** даёт один и тот же эффект, сколько бы раз её ни повторили. Для денег это значит: повторный
+запрос не списывает и не возвращает средства второй раз.
+
+Откуда берутся повторы: клиент не дождался ответа и повторил, двойной клик, retry в очереди (доставка at-least-once),
+повторный webhook.
+
+## Ключ идемпотентности
+
+Клиент передаёт заголовок `Idempotency-Key`. Ключ описывает **бизнес-операцию**, а не попытку, поэтому при повторе он
+тот же самый. Удобный формат:
+
+```
+<сервис-источник>:<тип сущности>:<id сущности>:<операция>
+shop:order:123:refund
+```
+
+Случайный UUID тоже подходит, если клиент сохраняет его и переиспользует при повторе. Если генерировать новый ключ на
+сервере на каждый запрос, защиты не будет.
+
+## Что хранить
+
+Таблица ключей с уникальным индексом `(scope, idempotency_key)`:
+
+| Поле | Зачем |
+|---|---|
+| `request_hash` | хеш тела запроса: тот же ключ с другими данными — ошибка |
+| `status` | `pending` / `completed` |
+| `response_code`, `response_body` | чтобы вернуть на повтор тот же ответ |
+| `expires_at` | сколько живёт ключ |
+
+## Алгоритм
+
+1. Нет заголовка → ошибка валидации.
+2. `INSERT` записи со статусом `pending`. Гонку двух одинаковых запросов решает уникальный индекс, а не `SELECT` перед
+   вставкой.
+3. Запись уже есть:
+    - `pending` → `409`, операция ещё выполняется;
+    - хеш не совпал → `409`, конфликт ключа;
+    - `completed` → вернуть сохранённый ответ, ничего не выполняя.
+4. Выполнить операцию.
+5. Успех → сохранить ответ. Ошибка `5xx` или исключение → удалить запись, чтобы повтор выполнил операцию заново.
+6. «Зависший» `pending` (процесс умер) забирает повтор условным `UPDATE ... WHERE status = 'pending' AND updated_at = ?`,
+   чтобы выиграл только один.
+
+## Главная ловушка
+
+Операция закоммитилась, а процесс упал **до** сохранения ответа. Запись осталась `pending`, и повтор после перехвата
+спишет деньги второй раз. Поэтому одной таблицы ключей мало: ключ должен быть уникальным **и в таблице самих операций**,
+а вставка операции и изменение баланса должны идти в одной транзакции.
+
+```php
+public function charge(string $key, int $accountId, int $amount): Operation
+{
+    $hash = hash('sha256', "$accountId:$amount");
+
+    try {
+        return DB::transaction(function () use ($key, $hash, $accountId, $amount) {
+            // UNIQUE(idempotency_key): параллельный дубль будет ждать здесь и получит ошибку после commit
+            $operation = Operation::create([
+                'idempotency_key' => $key,
+                'request_hash'    => $hash,
+                'account_id'      => $accountId,
+                'amount'          => $amount, // в минимальных единицах, не float
+            ]);
+
+            $account = Account::lockForUpdate()->findOrFail($accountId);
+
+            if ($account->balance < $amount) {
+                throw new InsufficientFundsException();
+            }
+
+            $account->decrement('balance', $amount);
+
+            return $operation;
+        });
+    } catch (UniqueConstraintViolationException) {
+        $existing = Operation::where('idempotency_key', $key)->firstOrFail();
+
+        if ($existing->request_hash !== $hash) {
+            throw new IdempotencyConflictException();
+        }
+
+        return $existing;
+    }
+}
+```
+
+## Вместе с этим
+
+- **Блокировка строки** (`lockForUpdate`) защищает баланс от параллельных *разных* операций, идемпотентность — от
+  *повтора одной и той же*. Нужны обе.
+- **Журнал проводок**: баланс меняется только вместе с записью о движении денег.
+- **Outbox**: событие пишется в таблицу в той же транзакции и отправляется в брокер отдельным процессом.
+- **Повторный возврат**: кроме ключа, проверять, что сумма всех возвратов не больше суммы списания (под блокировкой).
+
+## Вопросы на собеседовании
+
+- Чем идемпотентность отличается от блокировки?
+- Какие HTTP-методы идемпотентны? `GET`, `HEAD`, `OPTIONS`, `PUT`, `DELETE` — да, `POST` и `PATCH` — не обязаны.
+- Как сделать идемпотентным consumer очереди? Таблица обработанных `message_id` с уникальным индексом, запись в той же
+  транзакции, что и изменения.
+
+[⬆️ Back to Top](#Оглавление)
+
+# Жизненный цикл HTTP-запроса
+
+1. DNS: домен → IP.
+2. TCP-соединение и TLS-рукопожатие.
+3. Балансировщик / reverse proxy (Nginx) выбирает виртуальный хост по `server_name`.
+4. Статику отдаёт сам, PHP передаёт в PHP-FPM по FastCGI (`fastcgi_pass`), HTTP-сервисы — через `proxy_pass`.
+5. Свободный воркер FPM выполняет `public/index.php`.
+6. Laravel: bootstrap → service providers → middleware → роутер → контроллер → ответ → `terminate`.
+
+```nginx
+server {
+    listen 80;
+    server_name example.test;
+    root /var/www/public;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_pass app:9000;
+    }
+}
+```
+
+| Код | Что обычно случилось |
+|---|---|
+| 499 | клиент закрыл соединение, не дождавшись (код Nginx) |
+| 502 | апстрим недоступен или упал |
+| 503 | сервис временно не принимает запросы |
+| 504 | апстрим не ответил вовремя |
+
+## PHP-FPM и PHP-CLI
+
+| | FPM | CLI |
+|---|---|---|
+| Запуск | на HTTP-запрос через веб-сервер | из консоли, cron, воркеры очередей |
+| `max_execution_time` | действует | по умолчанию без ограничения |
+| Время жизни | запрос | пока работает команда: следить за памятью и перезапускать воркеры |
+| Конфиг | свой `php.ini` и пулы | свой `php.ini` |
+
+[⬆️ Back to Top](#Оглавление)
+
+# Linux
+
+| Задача | Команды |
+|---|---|
+| Файлы | `ls -la`, `cd`, `cp`, `mv`, `rm`, `chmod`, `chown`, `scp` |
+| Логи | `tail -f`, `less`, `grep -rn`, `journalctl -u nginx -f` |
+| Процессы | `ps aux`, `top`, `htop`, `kill -15 PID` (мягко), `kill -9 PID` (принудительно) |
+| Ресурсы | `df -h` (диски), `du -sh *` (размер папок), `free -h` (память) |
+| Сеть | `ss -lntp`, `curl -v` |
+| Сервисы | `systemctl status`, `systemctl restart`, `systemctl enable` |
+
+## systemd unit для воркера
+
+```ini
+[Unit]
+Description=Queue worker
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/app
+ExecStart=/usr/bin/php artisan queue:work --tries=3 --max-time=3600
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+## Bash
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail   # падать на ошибке, пустой переменной и ошибке внутри pipe
+
+grep ' 500 ' access.log | awk '{print $7}' | sort | uniq -c | sort -rn | head
+```
+
+[⬆️ Back to Top](#Оглавление)
+
+# MongoDB
+
+Документная NoSQL-база: документы (BSON) лежат в коллекциях, схема гибкая.
+
+```javascript
+db.ads.insertOne({city: "Almaty", price: 250000, rooms: 2, tags: ["new"]})
+db.ads.find({city: "Almaty", price: {$lte: 300000}}).sort({createdAt: -1}).limit(20)
+db.ads.updateOne({_id: id}, {$set: {price: 240000}})
+db.ads.deleteOne({_id: id})
+
+db.ads.createIndex({city: 1, createdAt: -1, price: 1})
+
+db.ads.aggregate([
+  {$match: {city: "Almaty"}},
+  {$group: {_id: "$rooms", avgPrice: {$avg: "$price"}, count: {$sum: 1}}},
+  {$sort: {_id: 1}}
+])
+```
+
+- **Вложить или сослаться:** вкладывать то, что читается вместе и растёт ограниченно; ссылаться на то, что растёт без
+  предела (лимит документа — 16 МБ).
+- **Порядок полей в составном индексе (ESR):** равенство → сортировка → диапазон.
+- **План запроса:** `.explain("executionStats")`; `COLLSCAN` — индекс не используется.
+- **Replica set** — отказоустойчивость, **sharding** — горизонтальное масштабирование по shard key.
+- **Транзакции:** операция над одним документом атомарна; многодокументные транзакции есть с версии 4.0 (replica set).
+- **WiredTiger** — основной движок: блокировки на уровне документа, сжатие, журнал.
+
+[⬆️ Back to Top](#Оглавление)
+
+# Очереди: продвинутые темы
+
+- **Ack / nack:** подтверждать после обработки. Упал consumer без ack → сообщение вернётся в очередь.
+- **Prefetch:** сколько неподтверждённых сообщений брокер отдаёт одному consumer.
+- **Retry:** ограниченное число попыток с растущей задержкой. В Laravel: `$tries`, `backoff()`, `failed_jobs`.
+- **DLQ (Dead Letter Queue):** куда уходят отклонённые, просроченные или не помещающиеся сообщения. В RabbitMQ задаётся
+  через `x-dead-letter-exchange`. DLQ надо мониторить и уметь переотправлять.
+- **Батчинг:** обрабатывать пачкой (одна вставка вместо тысячи).
+- **Порядок:** при нескольких consumer не гарантирован. В Kafka порядок есть внутри partition.
+- **Push и pull:** RabbitMQ сам отдаёт сообщения подписчику (push, `basic.consume`); Kafka consumer забирает сам (pull) и
+  управляет offset. Pull проще регулирует нагрузку, push даёт меньшую задержку.
+- **Идемпотентный consumer:** доставка at-least-once, значит дубли возможны.
+
+[⬆️ Back to Top](#Оглавление)
+
+# Мониторинг и логирование
+
+- **Логи** — что произошло (Graylog, Loki, ELK). Писать структурированно, с `request_id`.
+- **Метрики** — сколько и как быстро (Prometheus, Grafana, Zabbix).
+- **Трейсы** — путь запроса через сервисы (Jaeger, OpenTelemetry).
+- **Ошибки** — Sentry.
+- **Четыре золотых сигнала:** latency, traffic, errors, saturation.
+- **Перцентили:** смотреть p95/p99, а не среднее.
+- **Алерт** должен требовать действия, иначе его перестают читать.
+
+Разбор инцидента: что изменилось (релиз?) → графики ошибок и задержек → логи по `request_id` → база, очереди, внешние
+сервисы → откат или фикс → разбор причин без поиска виноватых.
+
+[⬆️ Back to Top](#Оглавление)
+
+# Production-образ Docker и отладка в Kubernetes
+
+```dockerfile
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --ignore-platform-reqs
+
+COPY . .
+RUN composer dump-autoload --optimize --no-dev --no-scripts
+
+FROM php:8.3-fpm-alpine
+WORKDIR /var/www
+RUN docker-php-ext-install pdo_mysql opcache
+COPY --from=vendor --chown=www-data:www-data /app .
+USER www-data
+```
+
+Что делает образ лучше: multi-stage, маленький базовый образ, сначала зависимости (кеш слоёв), `.dockerignore`, не root,
+без секретов в слоях, фиксированные версии.
+
+```bash
+kubectl get pods
+kubectl describe pod <pod>          # события: почему не стартует
+kubectl logs <pod> --previous       # логи упавшего контейнера
+kubectl get events --sort-by=.lastTimestamp
+kubectl rollout undo deployment/<name>
+```
+
+| Статус | Причина |
+|---|---|
+| `CrashLoopBackOff` | приложение падает после старта |
+| `ImagePullBackOff` | не скачивается образ: тег или доступ к registry |
+| `OOMKilled` | превышен лимит памяти |
+| `Pending` | нет ресурсов на нодах или не смонтирован том |
+
+[⬆️ Back to Top](#Оглавление)
+
+# Выбор СУБД и движки хранения
+
+| Тип | Примеры | Когда |
+|---|---|---|
+| Реляционные | MySQL, PostgreSQL | связи, транзакции, деньги |
+| Документные | MongoDB | гибкая структура, документ читается целиком |
+| Ключ-значение | Redis | кеш, сессии, счётчики |
+| Колоночные | ClickHouse | аналитика по большим объёмам |
+| Поисковые | Elasticsearch | полнотекстовый поиск, фасеты |
+| Графовые | Neo4j | много связей и обходов |
+| Временные ряды | InfluxDB, TimescaleDB | метрики |
+
+- **ACID** — строгие гарантии транзакции. **BASE** — доступность и итоговая согласованность.
+
+| | InnoDB | MyISAM |
+|---|---|---|
+| Транзакции | да | нет |
+| Блокировки | строки | таблицы |
+| Внешние ключи | да | нет |
+| Восстановление после сбоя | автоматически по redo log | нужен `REPAIR TABLE` |
+
+**XtraDB** — форк InnoDB от Percona.
+
+[⬆️ Back to Top](#Оглавление)
+
+# Рефакторинг
+
+Изменение структуры кода без изменения поведения.
+
+- Сначала тесты на текущее поведение, потом изменения маленькими шагами.
+- Частые приёмы: выделить метод или класс, ранний возврат вместо вложенных `if`, заменить `switch` на стратегию,
+  объект-параметр (DTO) вместо длинного списка аргументов.
+- Запахи кода: длинный метод, God object, дублирование, «магические» значения.
+- С бизнесом: рефакторить там, где часто меняют и часто ломается; крупное — частями, за feature flag.
+
+[⬆️ Back to Top](#Оглавление)
+
+# Короткие ответы на частые вопросы
+
+**Разница `GET` и `POST`.** `GET` получает данные, параметры в URL, кешируется, идемпотентен. `POST` создаёт или запускает
+действие, данные в теле, не идемпотентен по умолчанию.
+
+**ORM.** Object-Relational Mapping: строки таблиц представлены объектами. В Laravel это Eloquent (Active Record), в
+Symfony — Doctrine (Data Mapper).
+
+**Пустой интерфейс в Laravel.** Маркерный: методов нет, но тип меняет поведение. `ShouldQueue` отправляет job, listener
+или mail в очередь.
+
+**За счёт чего держится D в ACID.** Журнал упреждающей записи: в InnoDB это redo log. При
+`innodb_flush_log_at_trx_commit = 1` он сбрасывается на диск на каждом commit.
+
+**Как запретить чтение строки.** `SELECT ... FOR UPDATE` блокирует запись и другие блокирующие чтения. Обычный `SELECT` в
+InnoDB всё равно прочитает старую версию (MVCC). Чтобы читатели ждали, они тоже должны читать с `FOR SHARE` /
+`FOR UPDATE`, либо нужен уровень `SERIALIZABLE`.
+
+**За счёт чего индекс быстрый.** B+Tree: поиск за O(log n) вместо просмотра всех строк.
+
+**RPS.** Запросов в секунду. Грубая оценка потолка для FPM: число воркеров / среднее время ответа в секундах
+(50 воркеров при 100 мс ≈ 500 RPS, если не упираемся в базу и CPU).
+
+**Прогрев кеша.** Заполнить кеш заранее (после деплоя или по расписанию), чтобы первые пользователи не шли все в базу.
+От cache stampede помогают блокировка на пересчёт и разброс TTL.
+
+**`yield` и `return` в генераторе.** `yield` отдаёт значение и приостанавливает функцию, `return` завершает генератор; его
+значение берётся через `getReturn()`.
+
+**Парадигмы.** Процедурная, объектно-ориентированная, функциональная, декларативная (SQL).
+
+**Структуры данных.** Массив (в PHP это упорядоченная hash-таблица), список, стек, очередь, hash-таблица, дерево, граф.
+Знать сложность поиска и вставки.
+
+**Фреймворки.** Laravel — «всё из коробки», Active Record. Symfony — набор компонентов, DI-контейнер компилируется,
+Doctrine. Yii2 — Active Record, генератор Gii. Phalcon — поставляется и как C-расширение. Lumen — микрофреймворк на
+компонентах Laravel; для новых проектов Laravel советует сам Laravel.
+
+[⬆️ Back to Top](#Оглавление)
+
+# Самопроверка по грейдам Kolesa
+
+Источник: [Backend Department Grading System](https://github.com/kolesa-team/backend-department/blob/main/grades.md).
+Ниже только hard skills в виде вопросов себе.
+
+**Junior**
+
+- [ ] [Жизненный цикл HTTP-запроса](#Жизненный-цикл-HTTP-запроса), прокси и виртуальные хосты
+- [ ] [Linux](#Linux): процессы, диски, права, логи
+- [ ] [Docker](#Docker): образ и контейнер, Dockerfile, compose
+- [ ] [MongoDB](#MongoDB): CRUD
+- [ ] [Elasticsearch](#ElasticSearch): `match` и `term`, сортировка, пагинация, агрегации
+- [ ] [Мониторинг и логирование](#Мониторинг-и-логирование)
+
+**Middle**
+
+- [ ] [Рефакторинг](#Рефакторинг) и паттерны
+- [ ] Оптимизация запросов, [составные индексы](#Составные-индексы), проектирование таблиц
+- [ ] [Kubernetes](#Kubernetes): основные объекты и yaml
+- [ ] CI/CD для нового сервиса
+- [ ] [Очереди](#Очереди-продвинутые-темы): DLQ, retry, батчинг, routing, push и pull
+- [ ] [Архитектурные паттерны](#Архитектурные-паттерны), транзакции, репликация, шардинг
+- [ ] [Балансировщики](#Балансировщики-нагрузки), [Ansible](#Ansible)
+
+**Senior**
+
+- [ ] [Отладка в Kubernetes](#Production-образ-Docker-и-отладка-в-Kubernetes): события, логи, доступность
+- [ ] [Выбор СУБД](#Выбор-СУБД-и-движки-хранения) с обоснованием компромиссов
+- [ ] Метрики команды и дашборды
+- [ ] Распределённые системы, внутреннее устройство хранилищ
+- [ ] AI-инструменты в разработке
 
 [⬆️ Back to Top](#Оглавление)
 

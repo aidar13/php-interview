@@ -2246,6 +2246,114 @@ DB::listen(function($query) {
 });
 ```
 
+План конкретного запроса:
+
+```php
+Delivery::where('status', 'planned')
+    ->whereBetween('planned_date', [$from, $to])
+    ->explain()
+    ->dd();
+```
+
+Порядок поиска проблемы: Clockwork (сколько запросов и какие медленные) → N+1 → `EXPLAIN` на самом медленном.
+
+## Как читать результат
+
+Смотреть в таком порядке: `type` → `key` → `rows` → `Extra`.
+
+## Столбец Extra:
+
+| Значение | Что значит | Хорошо или плохо |
+|----------|------------|------------------|
+| **Using index** | всё нужное есть в индексе, таблица не читается (покрывающий индекс) | ✅ отлично |
+| **Using index condition** | часть условий проверяется прямо в индексе | ✅ нормально |
+| **Using where** | строки дополнительно фильтруются после чтения | нормально, ❌ вместе с `ALL` |
+| **Using filesort** | сортировка отдельным шагом, не по индексу | ❌ на больших объёмах |
+| **Using temporary** | создаётся временная таблица (часто `GROUP BY`, `DISTINCT`) | ❌ на больших объёмах |
+
+## EXPLAIN и EXPLAIN ANALYZE:
+
+- `EXPLAIN` показывает план и оценку, сам запрос не выполняет.
+- `EXPLAIN ANALYZE` (MySQL 8.0.18+) **выполняет** запрос и показывает реальное время и число строк. На проде с тяжёлыми запросами осторожно.
+
+## Разбор по шагам (MySQL 8.4, 500 000 строк)
+
+```sql
+SELECT id, status, planned_date, driver_id
+FROM deliveries
+WHERE status = 'planned'
+  AND planned_date BETWEEN '2026-11-24' AND '2026-11-30'
+ORDER BY planned_date;
+-- возвращает 835 строк
+```
+
+| Индекс | type | rows | Extra | Время |
+|--------|------|------|-------|-------|
+| нет | ALL | 498293 | Using where; Using filesort | ~64 мс |
+| `(planned_date, status)` | range | 13546 | Using index condition | ~1.4 мс |
+| `(status, planned_date)` | range | 835 | Using index condition | ~1.1 мс |
+| `(status, planned_date, driver_id)` | range | — | Using where; Using index | ~0.3 мс |
+
+- Без индекса прочитана вся таблица ради 835 строк, плюс отдельная сортировка.
+- **Порядок колонок: сначала равенство (`=`), потом диапазон или сортировка.**
+- Последний индекс покрывающий: все колонки из `SELECT` есть в индексе (`id` в InnoDB есть в любом вторичном индексе).
+
+## Индекс есть, но не работает
+
+```sql
+-- Функция над колонкой
+WHERE YEAR(planned_date) = 2026 AND MONTH(planned_date) = 11        -- ❌ ALL, 498293 строк
+WHERE planned_date >= '2026-11-24' AND planned_date < '2026-11-27'  -- ✅ range, 3675 строк
+
+-- LIKE с % в начале
+WHERE address LIKE '%123'          -- ❌ index, 498293 строк (весь индекс)
+WHERE address LIKE 'Street 123%'   -- ✅ range, 1111 строк
+
+-- Большой OFFSET
+SELECT * FROM deliveries ORDER BY id LIMIT 20 OFFSET 400000;      -- ❌ читает 400020 строк, ~45 мс
+SELECT * FROM deliveries WHERE id > 400000 ORDER BY id LIMIT 20;  -- ✅ читает 20 строк, ~0.02 мс
+```
+
+В Laravel: вместо `whereDate()` / `whereYear()` использовать `whereBetween()`, вместо `paginate()` на больших таблицах `cursorPaginate()`.
+
+## EXPLAIN с JOIN
+
+```sql
+SELECT d.id, d.planned_date, dr.name
+FROM deliveries d
+JOIN drivers dr ON dr.id = d.driver_id
+WHERE d.status = 'planned' AND d.planned_date BETWEEN '2026-11-24' AND '2026-11-30';
+```
+
+| table | type | key | rows |
+|-------|------|-----|------|
+| d | range | idx_status_date | 835 |
+| dr | eq_ref | PRIMARY | 1 |
+
+Строки плана идут в порядке соединения: отобрали 835 доставок, потом для каждой нашли водителя по первичному ключу.
+
+## Вопросы на собеседовании
+
+**Как ищешь причину медленного запроса?**
+Смотрю в Clockwork количество и время запросов, проверяю N+1. Самый медленный запускаю с `EXPLAIN`: смотрю `type`, `key`, `rows`, `Extra`. Меняю индекс или запрос и проверяю план ещё раз.
+
+**Что значит `type: ALL`?**
+Полный перебор таблицы. На большой таблице обычно не хватает индекса, либо условие не даёт его использовать.
+
+**Почему не повесить индекс на каждую колонку?**
+Каждый индекс замедляет `INSERT`, `UPDATE`, `DELETE` и занимает место.
+
+**Почему MySQL не использует индекс, хотя он есть?**
+Функция над колонкой, `LIKE '%...'`, сравнение строковой колонки с числом, или условие отбирает такую большую часть таблицы, что полный перебор дешевле.
+
+**Поможет ли `EXPLAIN` найти N+1?**
+Нет. При N+1 каждый запрос по отдельности быстрый, проблема в их количестве. Это видно в Clockwork, лечится `with()`.
+
+По-английски:
+> "First I check the queries in Clockwork and look for N+1. Then I run EXPLAIN on the slowest query. I look at the access type, the used key and the number of rows. If I see a full table scan, I usually add a composite index and check the plan again."
+
+См. также [Составные индексы](#Составные-индексы).
+
 [⬆️ Back to Top](#Оглавление)
 
 # SQL Injection
